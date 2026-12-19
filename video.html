@@ -33,7 +33,7 @@
 
     .studio-header {
       text-align: center;
-      max-width: 760px;
+      max-width: 780px;
     }
 
     .studio-header h1 {
@@ -67,7 +67,7 @@
       border-radius: 24px;
       overflow: hidden;
       box-shadow: 0 26px 75px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(246, 213, 124, 0.5);
-      background: #1a0b07;
+      background: #0d0c14;
     }
 
     canvas {
@@ -266,7 +266,7 @@
 <body>
   <header class="studio-header">
     <h1>Rajalakshmi &amp; Yogeswaran · Royal Motion Invitation</h1>
-    <p>1080×1920 Full HD (9:16) illustrated wedding invitation video with your custom watercolor couple portrait (lehenga &amp; 3-piece suit without tie), Kalyan's Lawn &amp; Banquet Hall twilight art, and Tamil wedding soundtrack.</p>
+    <p>1080×1920 Full HD (9:16) illustrated wedding invitation video with your 2D dancing couple art &amp; watercolor portrait (lehenga &amp; 3-piece suit without tie), Kalyan's Lawn &amp; Banquet Hall artwork, exact family details, and Tamil wedding music.</p>
   </header>
 
   <main class="studio-layout">
@@ -325,11 +325,11 @@
       <div>
         <div class="panel-label">Motion Graphics Scenes</div>
         <ul class="scene-list" id="sceneList">
-          <li data-scene="0">0.0s – 4.8s · Twilight Venue &amp; Royal Crest Overture</li>
-          <li data-scene="1">4.8s – 11.5s · Palace Doors &amp; Couple Portrait Reveal</li>
-          <li data-scene="2">11.5s – 17.0s · Bride, Groom &amp; Family Blessings</li>
-          <li data-scene="3">17.0s – 23.2s · Kalyan's Lawn Venue &amp; Save The Date</li>
-          <li data-scene="4">23.2s – 28.0s · Grand Finale &amp; Shimmer Outro</li>
+          <li data-scene="0">0.0s – 5.2s · Night Garden &amp; Dancing Couple Intro</li>
+          <li data-scene="1">5.2s – 11.5s · Palace Doors &amp; Royal Couple Portrait</li>
+          <li data-scene="2">11.5s – 17.5s · Parents &amp; Tirukkural Blessing</li>
+          <li data-scene="3">17.5s – 23.5s · Kalyan's Lawn Venue &amp; Reception Time</li>
+          <li data-scene="4">23.5s – 28.0s · Starry Garden Finale &amp; Save The Date</li>
         </ul>
       </div>
     </section>
@@ -363,9 +363,10 @@
     let elapsed = 0;
     let lastTimestamp = 0;
 
-    // Load custom illustrated & photo assets
+    // Load illustrated & photo assets
     const ASSETS = {};
     const assetList = {
+      coupleChibi: "assets/video-couple-chibi.jpg",
       coupleArt: "assets/video-couple-art.jpg",
       venueArt: "assets/video-venue-art.jpg",
       couplePhoto: "assets/couple-photo.jpg",
@@ -417,24 +418,20 @@
       }
     }
 
-    // Romantic Tamil Kalyana melody in Mohanam/Hamsadhwani feel (Warm Flute + Veena + Pad)
     const MELODY_SEQ = [
-      // Phrase 1: Gentle romantic flute rise
       { f: 523.25, d: 0.55 }, { f: 587.33, d: 0.45 }, { f: 659.25, d: 0.75 }, { f: 783.99, d: 0.65 },
       { f: 659.25, d: 0.45 }, { f: 587.33, d: 0.50 }, { f: 523.25, d: 0.90 },
-      // Phrase 2: Festive wedding lift
       { f: 587.33, d: 0.50 }, { f: 659.25, d: 0.55 }, { f: 783.99, d: 0.75 }, { f: 880.00, d: 0.80 },
       { f: 783.99, d: 0.50 }, { f: 659.25, d: 0.60 }, { f: 587.33, d: 0.95 },
-      // Phrase 3: High celebratory peak
       { f: 783.99, d: 0.55 }, { f: 880.00, d: 0.55 }, { f: 1046.50, d: 0.95 }, { f: 880.00, d: 0.55 },
       { f: 783.99, d: 0.55 }, { f: 659.25, d: 0.65 }, { f: 587.33, d: 0.55 }, { f: 523.25, d: 1.15 }
     ];
 
     const CHORDS = [
-      [261.63, 329.63, 392.00], // C major
-      [220.00, 261.63, 329.63], // Am
-      [174.61, 220.00, 261.63], // F major
-      [196.00, 246.94, 293.66]  // G major
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
     ];
 
     function playFluteNote(freq, dur) {
@@ -450,7 +447,6 @@
       harm.type = "triangle";
       harm.frequency.setValueAtTime(freq * 2, now);
 
-      // Gentle gamakam vibrato
       const lfo = audioCtx.createOscillator();
       const lfoGain = audioCtx.createGain();
       lfo.frequency.value = 5.2;
@@ -540,9 +536,18 @@
       osc.stop(now + 0.2);
     }
 
-    function startAudioTrack(startOffset = 0) {
+    function startAudioTrack(startOffset = 0, fadeForExport = false) {
       stopAudioTrack();
       ensureAudioGraph();
+
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.linearRampToValueAtTime(0.85, now + 0.7);
+      if (fadeForExport) {
+        masterGain.gain.setValueAtTime(0.85, now + DURATION - 1.2);
+        masterGain.gain.linearRampToValueAtTime(0.001, now + DURATION);
+      }
 
       if (customAudioBuffer) {
         customSource = audioCtx.createBufferSource();
@@ -609,7 +614,7 @@
         const buf = await file.arrayBuffer();
         customAudioBuffer = await audioCtx.decodeAudioData(buf);
         audioStatus.textContent = `Active Custom Song: ${file.name}`;
-        if (isPlaying) startAudioTrack(elapsed);
+        if (isPlaying) startAudioTrack(elapsed, isRecording);
       } catch (err) {
         audioStatus.textContent = "Could not decode audio file — using built-in Tamil melody.";
         customAudioBuffer = null;
@@ -628,11 +633,10 @@
     };
     const seg = (t, start, end) => clamp((t - start) / (end - start));
 
-    // Deterministic particles (petals + golden sparkles + butterflies)
-    const particles = Array.from({ length: 76 }, (_, i) => ({
+    const particles = Array.from({ length: 72 }, (_, i) => ({
       x: ((i * 197) % 1080),
       y: ((i * 313) % 1920),
-      size: 5 + (i % 7) * 2.1,
+      size: 5 + (i % 7) * 2.0,
       speedY: 42 + (i % 9) * 14,
       speedX: ((i % 5) - 2) * 13,
       phase: i * 0.7,
@@ -642,131 +646,10 @@
 
     const butterflies = Array.from({ length: 6 }, (_, i) => ({
       baseX: 160 + i * 150,
-      baseY: 980 + (i % 3) * 170,
+      baseY: 820 + (i % 3) * 170,
       phase: i * 1.4,
-      scale: 0.75 + (i % 3) * 0.22
+      scale: 0.78 + (i % 3) * 0.22
     }));
-
-    function drawFairyBorders(t) {
-      ctx.save();
-      // Draped top fairy-light festoons (Pin 1 & Pin 2)
-      const swags = 3;
-      const swagW = (W - 120) / swags;
-      ctx.strokeStyle = "rgba(184, 126, 36, 0.45)";
-      ctx.lineWidth = 2;
-      for (let s = 0; s < swags; s++) {
-        const x0 = 60 + s * swagW;
-        const x1 = x0 + swagW;
-        const xm = (x0 + x1) / 2;
-        ctx.beginPath();
-        ctx.moveTo(x0, 58);
-        ctx.quadraticCurveTo(xm, 145, x1, 58);
-        ctx.stroke();
-
-        // Warm twinkling bulbs along each swag
-        for (let b = 1; b <= 7; b++) {
-          const u = b / 8;
-          const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * xm + u * u * x1;
-          const by = (1 - u) * (1 - u) * 58 + 2 * (1 - u) * u * 145 + u * u * 58;
-          const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + s * 3 + b));
-          ctx.save();
-          ctx.globalAlpha = tw;
-          ctx.fillStyle = "#fff4bd";
-          ctx.shadowColor = "#f7b733";
-          ctx.shadowBlur = 18;
-          ctx.beginPath();
-          ctx.arc(bx, by + 5, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-
-      // Vertical fairy-light strands along left & right edges (Pin 1 & Pin 2)
-      [78, W - 78].forEach((sx, sideIdx) => {
-        ctx.strokeStyle = "rgba(212, 167, 84, 0.28)";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(sx, 64);
-        ctx.lineTo(sx, 1180);
-        ctx.stroke();
-
-        for (let k = 0; k < 13; k++) {
-          const ly = 110 + k * 84;
-          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.8 + k * 0.9 + sideIdx * 2));
-          ctx.save();
-          ctx.globalAlpha = tw;
-          ctx.fillStyle = "#ffeaa0";
-          ctx.shadowColor = "#f6b93b";
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(sx, ly, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      });
-
-      // 5 Gently swaying golden bell / jhumka ornaments at top (Pin 3)
-      const bellXs = [210, 375, 540, 705, 870];
-      bellXs.forEach((bx, idx) => {
-        const drop = idx === 2 ? 95 : (idx === 1 || idx === 3 ? 78 : 64);
-        const sway = Math.sin(t * 1.6 + idx * 0.8) * 0.05;
-        ctx.save();
-        ctx.translate(bx, 54);
-        ctx.rotate(sway);
-        ctx.strokeStyle = "#c98f2b";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, drop);
-        ctx.stroke();
-
-        // Dome bell
-        ctx.fillStyle = "#e0aa3e";
-        ctx.beginPath();
-        ctx.arc(0, drop + 12, 13, Math.PI, 0, false);
-        ctx.lineTo(17, drop + 22);
-        ctx.lineTo(-17, drop + 22);
-        ctx.closePath();
-        ctx.fill();
-
-        // Pearl drop
-        ctx.fillStyle = "#fff5d6";
-        ctx.beginPath();
-        ctx.arc(0, drop + 27, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      ctx.restore();
-    }
-
-    function drawButterflies(t, alpha = 1) {
-      if (alpha <= 0.01) return;
-      ctx.save();
-      butterflies.forEach((b) => {
-        const bx = b.baseX + Math.sin(t * 0.9 + b.phase) * 55;
-        const by = b.baseY + Math.cos(t * 1.2 + b.phase) * 35;
-        const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 8.5 + b.phase));
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(Math.sin(t * 1.1 + b.phase) * 0.25);
-        ctx.scale(b.scale, b.scale);
-        ctx.globalAlpha = 0.55 * alpha;
-        ctx.fillStyle = "#fffaf0";
-        ctx.shadowColor = "#f7d57a";
-        ctx.shadowBlur = 10;
-
-        // Left & right wings
-        ctx.beginPath();
-        ctx.ellipse(-10 * flap, -4, 12 * flap, 8, -0.4, 0, Math.PI * 2);
-        ctx.ellipse(10 * flap, -4, 12 * flap, 8, 0.4, 0, Math.PI * 2);
-        ctx.ellipse(-7 * flap, 7, 8 * flap, 6, 0.3, 0, Math.PI * 2);
-        ctx.ellipse(7 * flap, 7, 8 * flap, 6, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-      ctx.restore();
-    }
 
     function drawCoverImage(img, x, y, w, h, zoom = 1, panX = 0, panY = 0) {
       if (!img) return;
@@ -776,8 +659,7 @@
       ctx.drawImage(img, x + (w - dw) / 2 + panX, y + (h - dh) / 2 + panY, dw, dh);
     }
 
-    function drawBackground(t) {
-      // Warm peach & champagne silk base
+    function drawWarmBackdrop(t) {
       const shift = Math.sin(t * 0.35) * 70;
       const bg = ctx.createLinearGradient(0, 0, W, H + shift);
       bg.addColorStop(0, "#fff9f1");
@@ -787,19 +669,17 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle twilight venue atmosphere watermark in background
       if (ASSETS.venueArt) {
         ctx.save();
-        ctx.globalAlpha = 0.22;
+        ctx.globalAlpha = 0.2;
         drawCoverImage(ASSETS.venueArt, 0, 0, W, H, 1.06 + Math.sin(t * 0.12) * 0.02, Math.sin(t * 0.15) * 16, 0);
         ctx.restore();
       }
 
-      // Soft warm radial veil so typography stays crisp
       const glow = ctx.createRadialGradient(W / 2, H * 0.45, 70, W / 2, H * 0.45, 860);
-      glow.addColorStop(0, "rgba(255, 250, 240, 0.86)");
-      glow.addColorStop(0.65, "rgba(253, 232, 206, 0.65)");
-      glow.addColorStop(1, "rgba(246, 206, 166, 0.72)");
+      glow.addColorStop(0, "rgba(255, 250, 240, 0.88)");
+      glow.addColorStop(0.65, "rgba(253, 232, 206, 0.68)");
+      glow.addColorStop(1, "rgba(246, 206, 166, 0.75)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
 
@@ -811,7 +691,7 @@
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha *= alpha;
       ctx.strokeStyle = "#b87e24";
       ctx.lineWidth = 2;
 
@@ -836,6 +716,120 @@
       ctx.restore();
     }
 
+    function drawFairyBorders(t, darkMode = false) {
+      ctx.save();
+      const swags = 3;
+      const swagW = (W - 120) / swags;
+      ctx.strokeStyle = darkMode ? "rgba(255, 226, 150, 0.35)" : "rgba(184, 126, 36, 0.45)";
+      ctx.lineWidth = 2;
+      for (let s = 0; s < swags; s++) {
+        const x0 = 60 + s * swagW;
+        const x1 = x0 + swagW;
+        const xm = (x0 + x1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, 58);
+        ctx.quadraticCurveTo(xm, 145, x1, 58);
+        ctx.stroke();
+
+        for (let b = 1; b <= 7; b++) {
+          const u = b / 8;
+          const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * xm + u * u * x1;
+          const by = (1 - u) * (1 - u) * 58 + 2 * (1 - u) * u * 145 + u * u * 58;
+          const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + s * 3 + b));
+          ctx.save();
+          ctx.globalAlpha *= tw;
+          ctx.fillStyle = "#fff4bd";
+          ctx.shadowColor = "#f7b733";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(bx, by + 5, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      [78, W - 78].forEach((sx, sideIdx) => {
+        ctx.strokeStyle = "rgba(212, 167, 84, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, 64);
+        ctx.lineTo(sx, 1180);
+        ctx.stroke();
+
+        for (let k = 0; k < 13; k++) {
+          const ly = 110 + k * 84;
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.8 + k * 0.9 + sideIdx * 2));
+          ctx.save();
+          ctx.globalAlpha *= tw;
+          ctx.fillStyle = "#ffeaa0";
+          ctx.shadowColor = "#f6b93b";
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(sx, ly, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      const bellXs = [210, 375, 540, 705, 870];
+      bellXs.forEach((bx, idx) => {
+        const drop = idx === 2 ? 95 : (idx === 1 || idx === 3 ? 78 : 64);
+        const sway = Math.sin(t * 1.6 + idx * 0.8) * 0.05;
+        ctx.save();
+        ctx.translate(bx, 54);
+        ctx.rotate(sway);
+        ctx.strokeStyle = "#c98f2b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, drop);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e0aa3e";
+        ctx.beginPath();
+        ctx.arc(0, drop + 12, 13, Math.PI, 0, false);
+        ctx.lineTo(17, drop + 22);
+        ctx.lineTo(-17, drop + 22);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#fff5d6";
+        ctx.beginPath();
+        ctx.arc(0, drop + 27, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawButterflies(t, alpha = 1) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      butterflies.forEach((b) => {
+        const bx = b.baseX + Math.sin(t * 0.9 + b.phase) * 55;
+        const by = b.baseY + Math.cos(t * 1.2 + b.phase) * 35;
+        const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 8.5 + b.phase));
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(Math.sin(t * 1.1 + b.phase) * 0.25);
+        ctx.scale(b.scale, b.scale);
+        ctx.globalAlpha *= 0.65 * alpha;
+        ctx.fillStyle = "#fffaf0";
+        ctx.shadowColor = "#f7d57a";
+        ctx.shadowBlur = 10;
+
+        ctx.beginPath();
+        ctx.ellipse(-10 * flap, -4, 12 * flap, 8, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(10 * flap, -4, 12 * flap, 8, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(-7 * flap, 7, 8 * flap, 6, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(7 * flap, 7, 8 * flap, 6, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
     function drawRoyalFrame() {
       ctx.save();
       const goldGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -848,23 +842,6 @@
       ctx.strokeRect(36, 36, W - 72, H - 72);
       ctx.lineWidth = 2;
       ctx.strokeRect(52, 52, W - 104, H - 104);
-
-      [[52, 52, 0], [W - 52, 52, Math.PI / 2], [W - 52, H - 52, Math.PI], [52, H - 52, -Math.PI / 2]].forEach(([x, y, rot]) => {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = "#c98f2b";
-        ctx.beginPath();
-        ctx.arc(16, 16, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(0, 48);
-        ctx.quadraticCurveTo(18, 18, 48, 0);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#c98f2b";
-        ctx.stroke();
-        ctx.restore();
-      });
       ctx.restore();
     }
 
@@ -878,7 +855,7 @@
         ctx.rotate(t * p.rotSpeed + p.phase);
 
         if (p.kind === "petal") {
-          ctx.globalAlpha = 0.72;
+          ctx.globalAlpha *= 0.72;
           ctx.fillStyle = idx % 2 === 0 ? "#e8688c" : "#f7a246";
           ctx.beginPath();
           ctx.moveTo(0, -p.size);
@@ -886,7 +863,7 @@
           ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.8, -p.size * 0.9, -p.size * 0.3, 0, -p.size);
           ctx.fill();
         } else {
-          ctx.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + p.phase));
+          ctx.globalAlpha *= 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + p.phase));
           ctx.fillStyle = "#f9d66c";
           ctx.shadowColor = "#f5b82e";
           ctx.shadowBlur = 12;
@@ -899,17 +876,23 @@
       ctx.restore();
     }
 
-    function drawGoldText(text, x, y, font, align = "center", maxWidth = 920) {
+    function drawGoldText(text, x, y, font, bright = false, maxWidth = 920) {
       ctx.save();
       ctx.font = font;
-      ctx.textAlign = align;
+      ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const g = ctx.createLinearGradient(x - 260, y - 30, x + 260, y + 30);
-      g.addColorStop(0, "#7c470b");
-      g.addColorStop(0.32, "#c68924");
-      g.addColorStop(0.5, "#f4cf6a");
-      g.addColorStop(0.7, "#b67919");
-      g.addColorStop(1, "#6b3b08");
+      if (bright) {
+        g.addColorStop(0, "#f5cf70");
+        g.addColorStop(0.5, "#fff5c8");
+        g.addColorStop(1, "#e5b244");
+      } else {
+        g.addColorStop(0, "#7c470b");
+        g.addColorStop(0.32, "#c68924");
+        g.addColorStop(0.5, "#f4cf6a");
+        g.addColorStop(0.7, "#b67919");
+        g.addColorStop(1, "#6b3b08");
+      }
       ctx.fillStyle = g;
       ctx.fillText(text, x, y, maxWidth);
       ctx.restore();
@@ -917,11 +900,11 @@
 
     function drawDivider(cx, cy, width, alpha = 1) {
       ctx.save();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha *= alpha;
       const g = ctx.createLinearGradient(cx - width / 2, cy, cx + width / 2, cy);
-      g.addColorStop(0, "rgba(184, 126, 36, 0)");
-      g.addColorStop(0.5, "#c98e27");
-      g.addColorStop(1, "rgba(184, 126, 36, 0)");
+      g.addColorStop(0, "rgba(212, 167, 84, 0)");
+      g.addColorStop(0.5, "#e0aa3e");
+      g.addColorStop(1, "rgba(212, 167, 84, 0)");
       ctx.strokeStyle = g;
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -929,7 +912,7 @@
       ctx.lineTo(cx + width / 2, cy);
       ctx.stroke();
 
-      ctx.fillStyle = "#c98e27";
+      ctx.fillStyle = "#e0aa3e";
       ctx.translate(cx, cy);
       ctx.rotate(Math.PI / 4);
       ctx.fillRect(-7, -7, 14, 14);
@@ -953,7 +936,7 @@
     function drawInfoCard(x, y, w, h, alpha, drawContent) {
       ctx.save();
       ctx.globalAlpha *= alpha;
-      ctx.fillStyle = "rgba(255, 252, 246, 0.91)";
+      ctx.fillStyle = "rgba(255, 252, 246, 0.92)";
       ctx.strokeStyle = "#d4a754";
       ctx.lineWidth = 3;
       roundRect(x, y, w, h, 28);
@@ -973,82 +956,80 @@
       ctx.closePath();
     }
 
-    // Scene 1: Twilight Venue & Royal Crest Overture (0.0s – 4.8s)
+    // Scene 1: Night Garden & Dancing 2D Couple Intro (0.0s – 5.2s)
     function renderScene1(t) {
-      const enter = easeOutCubic(seg(t, 0.0, 1.2));
-      const exit = easeInOutCubic(seg(t, 4.0, 4.8));
+      const enter = easeOutCubic(seg(t, 0.0, 1.0));
+      const exit = easeInOutCubic(seg(t, 4.4, 5.2));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Rotating sunbeams behind crest
+      // Full-bleed chibi night-garden artwork (upper 45% is open night sky for text!)
+      const zoom = lerp(1.0, 1.06, seg(t, 0, 5.2));
+      drawCoverImage(ASSETS.coupleChibi, 0, 0, W, H, zoom, 0, 0);
+
+      drawFairyBorders(t, true);
+      drawButterflies(t, 0.9);
+      drawParticles(t, 0.2);
+
+      // Subtle top vignette for crisp typography
+      const skyShade = ctx.createLinearGradient(0, 0, 0, 960);
+      skyShade.addColorStop(0, "rgba(10, 10, 18, 0.65)");
+      skyShade.addColorStop(0.75, "rgba(10, 10, 18, 0.25)");
+      skyShade.addColorStop(1, "rgba(10, 10, 18, 0)");
+      ctx.fillStyle = skyShade;
+      ctx.fillRect(0, 0, W, 960);
+
+      const textIn = easeOutCubic(seg(t, 0.3, 1.6));
+      const textY = lerp(32, 0, textIn);
       ctx.save();
-      ctx.translate(W / 2, 650);
-      ctx.rotate(t * 0.25);
-      for (let i = 0; i < 12; i++) {
-        ctx.rotate(Math.PI / 6);
-        const rayGrad = ctx.createLinearGradient(0, 0, 0, -420);
-        rayGrad.addColorStop(0, "rgba(232, 180, 74, 0.28)");
-        rayGrad.addColorStop(1, "rgba(232, 180, 74, 0)");
-        ctx.fillStyle = rayGrad;
-        ctx.beginPath();
-        ctx.moveTo(-26, 0);
-        ctx.lineTo(26, 0);
-        ctx.lineTo(72, -420);
-        ctx.lineTo(-72, -420);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
+      ctx.globalAlpha *= textIn;
 
-      const crestScale = lerp(0.75, 1.0, enter) * lerp(1, 1.07, exit);
       if (ASSETS.logo) {
-        ctx.save();
-        ctx.translate(W / 2, 650);
-        ctx.scale(crestScale, crestScale);
-        ctx.shadowColor = "rgba(180, 120, 24, 0.35)";
-        ctx.shadowBlur = 32;
-        ctx.drawImage(ASSETS.logo, -190, -190, 380, 380);
-        ctx.restore();
+        ctx.drawImage(ASSETS.logo, W / 2 - 75, 195 + textY, 150, 150);
       }
 
-      const textY = lerp(42, 0, enter);
-      ctx.fillStyle = "#8a421d";
+      ctx.fillStyle = "#fde8b0";
       ctx.textAlign = "center";
       if (langMode !== "ta") {
-        ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText("WEDDING RECEPTION INVITATION", W / 2, 955 + textY);
+        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("WEDDING RECEPTION INVITATION", W / 2, 385 + textY);
       }
       if (langMode !== "en") {
-        ctx.font = '700 40px "Noto Serif Tamil", serif';
-        ctx.fillText("திருமண வரவேற்பு அழைப்பிதழ்", W / 2, langMode === "ta" ? 965 + textY : 1020 + textY);
+        ctx.font = '700 34px "Noto Serif Tamil", serif';
+        ctx.fillText("திருமண வரவேற்பு அழைப்பிதழ்", W / 2, langMode === "ta" ? 395 + textY : 438 + textY);
       }
 
-      drawDivider(W / 2, 1095, 480 * enter, alpha);
+      drawDivider(W / 2, 495, 420 * textIn, 1);
 
       if (langMode !== "ta") {
-        drawGoldText("RAJALAKSHMI", W / 2, 1195 + textY, '800 66px "Cinzel", serif');
-        ctx.fillStyle = "#a36319";
-        ctx.font = 'italic 700 50px "Playfair Display", serif';
-        ctx.fillText("&", W / 2, 1272 + textY);
-        drawGoldText("YOGESWARAN", W / 2, 1350 + textY, '800 66px "Cinzel", serif');
+        drawGoldText("RAJALAKSHMI", W / 2, 575 + textY, '800 62px "Cinzel", serif', true);
+        ctx.fillStyle = "#fde8b0";
+        ctx.font = 'italic 700 44px "Playfair Display", serif';
+        ctx.fillText("&", W / 2, 642 + textY);
+        drawGoldText("YOGESWARAN", W / 2, 710 + textY, '800 62px "Cinzel", serif', true);
       } else {
-        drawGoldText("ராஜலட்சுமி", W / 2, 1195 + textY, '800 64px "Noto Serif Tamil", serif');
-        ctx.fillStyle = "#a36319";
-        ctx.font = 'italic 700 46px "Playfair Display", serif';
-        ctx.fillText("&", W / 2, 1272 + textY);
-        drawGoldText("யோகேஸ்வரன்", W / 2, 1350 + textY, '800 64px "Noto Serif Tamil", serif');
+        drawGoldText("ராஜலட்சுமி", W / 2, 575 + textY, '800 58px "Noto Serif Tamil", serif', true);
+        ctx.fillStyle = "#fde8b0";
+        ctx.font = 'italic 700 42px "Playfair Display", serif';
+        ctx.fillText("&", W / 2, 642 + textY);
+        drawGoldText("யோகேஸ்வரன்", W / 2, 710 + textY, '800 58px "Noto Serif Tamil", serif', true);
       }
 
+      ctx.fillStyle = "#f9d67c";
+      ctx.font = '700 28px "Cinzel", serif';
+      ctx.fillText("22 JANUARY 2027  •  PONDICHERRY", W / 2, 795 + textY);
+
+      ctx.restore();
       ctx.restore();
     }
 
-    // Scene 2: Palace Doors & Illustrated Couple Portrait Reveal (4.8s – 11.5s)
+    // Scene 2: Palace Doors & Royal Couple Watercolor Portrait (5.2s – 11.5s)
     function renderScene2(t) {
-      const enter = easeOutCubic(seg(t, 4.6, 5.4));
-      const openProg = easeInOutCubic(seg(t, 5.5, 7.6));
+      const enter = easeOutCubic(seg(t, 5.0, 5.8));
+      const openProg = easeInOutCubic(seg(t, 5.9, 8.0));
       const exit = easeInOutCubic(seg(t, 10.7, 11.5));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
@@ -1061,7 +1042,7 @@
       const frameW = 730;
       const frameH = 920;
 
-      const kenBurns = lerp(1.0, 1.09, seg(t, 5.8, 11.3));
+      const kenBurns = lerp(1.0, 1.09, seg(t, 6.2, 11.3));
 
       ctx.save();
       drawArchClip(frameX, frameY, frameW, frameH);
@@ -1077,23 +1058,22 @@
       ctx.stroke();
       ctx.restore();
 
-      // Twin Palace Doors parting left & right
       const doorSlide = openProg * 490;
       const doorAlpha = 1 - clamp((openProg - 0.72) / 0.28);
       if (doorAlpha > 0.01) {
         ctx.save();
-        ctx.globalAlpha = alpha * doorAlpha;
+        ctx.globalAlpha *= doorAlpha;
         drawPalaceDoor(frameX - frameW / 2 - doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.queen);
         drawPalaceDoor(frameX + doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.king);
         ctx.restore();
       }
 
-      const capIn = easeOutCubic(seg(t, 6.8, 7.9));
+      const capIn = easeOutCubic(seg(t, 7.1, 8.2));
       ctx.save();
-      ctx.globalAlpha = alpha * capIn;
-      const capY = lerp(30, 0, capIn);
+      ctx.globalAlpha *= capIn;
+      const capY = lerp(28, 0, capIn);
       if (langMode !== "ta") {
-        drawGoldText("Rajalakshmi & Yogeswaran", W / 2, 1410 + capY, 'italic 700 62px "Playfair Display", serif');
+        drawGoldText("Rajalakshmi & Yogeswaran", W / 2, 1410 + capY, 'italic 700 60px "Playfair Display", serif');
       }
       if (langMode !== "en") {
         ctx.fillStyle = "#5c2411";
@@ -1133,60 +1113,104 @@
       ctx.restore();
     }
 
-    // Scene 3: Bride, Groom & Family Blessings (11.5s – 17.0s)
+    // Scene 3: Exact Parents & Tirukkural Blessing (11.5s – 17.5s)
     function renderScene3(t) {
       const enter = easeOutCubic(seg(t, 11.3, 12.2));
-      const exit = easeInOutCubic(seg(t, 16.2, 17.0));
+      const exit = easeInOutCubic(seg(t, 16.7, 17.5));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      ctx.fillStyle = "#8a421d";
-      ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+      // Tirukkural header from card
+      ctx.fillStyle = "#5c2411";
       ctx.textAlign = "center";
-      ctx.fillText(langMode === "ta" ? "பெற்றோர்கள் ஆசியுடன்" : "WITH THE BLESSINGS OF OUR FAMILIES", W / 2, 340);
+      if (langMode === "ta") {
+        ctx.font = 'italic 600 28px "Noto Serif Tamil", serif';
+        ctx.fillText("அன்பும் அறனும் உடைத்தாயின் இல்வாழ்க்கை", W / 2, 285);
+        ctx.fillText("பண்பும் பயனும் அது.", W / 2, 330);
+      } else {
+        ctx.font = 'italic 600 28px "Playfair Display", serif';
+        ctx.fillText("When love and virtue in domestic life abound,", W / 2, 285);
+        ctx.fillText("Both grace and fruition are found.", W / 2, 330);
+      }
 
-      drawDivider(W / 2, 395, 420 * enter, alpha);
+      drawDivider(W / 2, 390, 420 * enter, 1);
 
-      const card1In = easeOutCubic(seg(t, 11.6, 12.6));
-      drawInfoCard(110, 480 + lerp(45, 0, card1In), W - 220, 420, card1In, () => {
+      // Bride Card (Exact card details: Late Mr. Velmurugan - Mrs. Abirami)
+      const c1 = easeOutCubic(seg(t, 11.6, 12.6));
+      const y1 = 460 + lerp(40, 0, c1);
+      drawInfoCard(95, y1, W - 190, 470, c1, () => {
         ctx.fillStyle = "#9e6417";
-        ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(langMode === "ta" ? "மணமகள்" : "THE BRIDE", W / 2, 555);
-        drawGoldText(langMode === "ta" ? "இராஜலட்சுமி" : "RAJALAKSHMI", W / 2, 635, '800 58px "Cinzel", "Noto Serif Tamil", serif');
-        ctx.fillStyle = "#4a1910";
-        ctx.font = '600 30px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
-        ctx.fillText(langMode === "ta" ? "திருமதி. அமுதா – திரு. இராமலிங்கம் அவர்களின் மகள்" : "D/o Smt. Amutha & Sri. Ramalingam", W / 2, 725);
-        ctx.fillStyle = "#7a3518";
-        ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText("B.Tech • Pondicherry", W / 2, 795);
+        ctx.fillText(langMode === "ta" ? "மணமகள்" : "THE BRIDE", W / 2, y1 + 68);
+
+        if (langMode === "ta") {
+          ctx.fillStyle = "#4a1910";
+          ctx.font = '600 29px "Noto Serif Tamil", serif';
+          ctx.fillText("தெய்வத்திரு. வேல்முருகன் – திருமதி. அபிராமி", W / 2, y1 + 140, 820);
+          ctx.fillStyle = "#7a3518";
+          ctx.font = 'italic 600 26px "Noto Serif Tamil", serif';
+          ctx.fillText("அவர்களின் அன்பு மகள்", W / 2, y1 + 195);
+          drawGoldText("ராஜலட்சுமி", W / 2, y1 + 290, '800 62px "Noto Serif Tamil", serif');
+        } else {
+          ctx.fillStyle = "#4a1910";
+          ctx.font = '700 32px "Playfair Display", serif';
+          ctx.fillText("Late Mr. Velmurugan – Mrs. Abirami", W / 2, y1 + 140, 820);
+          ctx.fillStyle = "#7a3518";
+          ctx.font = 'italic 600 27px "Playfair Display", serif';
+          ctx.fillText("their beloved daughter", W / 2, y1 + 195);
+          drawGoldText("RAJALAKSHMI", W / 2, y1 + 285, '800 58px "Cinzel", serif');
+          if (langMode === "bilingual") {
+            ctx.fillStyle = "#5c2411";
+            ctx.font = '700 32px "Noto Serif Tamil", serif';
+            ctx.fillText("ராஜலட்சுமி", W / 2, y1 + 360);
+          }
+        }
       });
 
-      const card2In = easeOutCubic(seg(t, 12.2, 13.2));
-      drawInfoCard(110, 970 + lerp(45, 0, card2In), W - 220, 420, card2In, () => {
+      // Groom Card (Exact card details: Mr. R. Ravi - Mrs. R. Sridevi)
+      const c2 = easeOutCubic(seg(t, 12.2, 13.2));
+      const y2 = 990 + lerp(40, 0, c2);
+      drawInfoCard(95, y2, W - 190, 470, c2, () => {
         ctx.fillStyle = "#9e6417";
-        ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(langMode === "ta" ? "மணமகன்" : "THE GROOM", W / 2, 1045);
-        drawGoldText(langMode === "ta" ? "யோகேஸ்வரன்" : "YOGESWARAN", W / 2, 1125, '800 58px "Cinzel", "Noto Serif Tamil", serif');
-        ctx.fillStyle = "#4a1910";
-        ctx.font = '600 30px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
-        ctx.fillText(langMode === "ta" ? "திருமதி. கலைச்செல்வி – திரு. செந்தில்குமார் அவர்களின் மகன்" : "S/o Smt. Kalaiselvi & Sri. Senthilkumar", W / 2, 1215);
-        ctx.fillStyle = "#7a3518";
-        ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText("B.E., M.S. • Pondicherry", W / 2, 1285);
+        ctx.fillText(langMode === "ta" ? "மணமகன்" : "THE GROOM", W / 2, y2 + 68);
+
+        if (langMode === "ta") {
+          ctx.fillStyle = "#4a1910";
+          ctx.font = '600 29px "Noto Serif Tamil", serif';
+          ctx.fillText("திரு. ர. ரவி – திருமதி. ர. ஸ்ரீதேவி", W / 2, y2 + 140, 820);
+          ctx.fillStyle = "#7a3518";
+          ctx.font = 'italic 600 26px "Noto Serif Tamil", serif';
+          ctx.fillText("அவர்களின் அன்பு மகன்", W / 2, y2 + 195);
+          drawGoldText("யோகேஸ்வரன்", W / 2, y2 + 290, '800 62px "Noto Serif Tamil", serif');
+        } else {
+          ctx.fillStyle = "#4a1910";
+          ctx.font = '700 32px "Playfair Display", serif';
+          ctx.fillText("Mr. R. Ravi – Mrs. R. Sridevi", W / 2, y2 + 140, 820);
+          ctx.fillStyle = "#7a3518";
+          ctx.font = 'italic 600 27px "Playfair Display", serif';
+          ctx.fillText("their beloved son", W / 2, y2 + 195);
+          drawGoldText("YOGESWARAN", W / 2, y2 + 285, '800 58px "Cinzel", serif');
+          if (langMode === "bilingual") {
+            ctx.fillStyle = "#5c2411";
+            ctx.font = '700 32px "Noto Serif Tamil", serif';
+            ctx.fillText("யோகேஸ்வரன்", W / 2, y2 + 360);
+          }
+        }
       });
 
       ctx.restore();
     }
 
-    // Scene 4: Illustrated Kalyan's Lawn Venue Showcase & Save The Date (17.0s – 23.2s)
+    // Scene 4: Kalyan's Lawn Venue Art & Reception Details (17.5s – 23.5s)
     function renderScene4(t) {
-      const enter = easeOutCubic(seg(t, 16.8, 17.7));
-      const exit = easeInOutCubic(seg(t, 22.4, 23.2));
+      const enter = easeOutCubic(seg(t, 17.3, 18.2));
+      const exit = easeInOutCubic(seg(t, 22.7, 23.5));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
@@ -1198,14 +1222,13 @@
       ctx.textAlign = "center";
       ctx.fillText(langMode === "ta" ? "வரவேற்பு நிகழ்வு & இடம்" : "SAVE THE DATE & ROYAL VENUE", W / 2, 235);
 
-      drawDivider(W / 2, 285, 460 * enter, alpha);
+      drawDivider(W / 2, 285, 460 * enter, 1);
 
-      // Arched Venue Art Showcase (Kalyan's Lawn & Banquet Hall)
       const vX = W / 2;
       const vY = 670;
       const vW = 760;
       const vH = 650;
-      const venueZoom = lerp(1.0, 1.07, seg(t, 17.0, 22.8));
+      const venueZoom = lerp(1.0, 1.07, seg(t, 17.5, 23.2));
 
       ctx.save();
       drawArchClip(vX, vY, vW, vH);
@@ -1220,36 +1243,44 @@
       ctx.stroke();
       ctx.restore();
 
-      // Date & Venue Card below
-      const yShift = lerp(35, 0, enter);
-      drawInfoCard(100, 1060 + yShift, W - 200, 560, enter, () => {
+      const yShift = lerp(32, 0, enter);
+      const cardTop = 1055 + yShift;
+      drawInfoCard(95, cardTop, W - 190, 565, 1, () => {
         ctx.fillStyle = "#9e6417";
         ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(langMode === "ta" ? "திருமண வரவேற்பு" : "WEDDING RECEPTION", W / 2, 1130 + yShift);
+        ctx.fillText(langMode === "ta" ? "திருமண வரவேற்பு" : "WEDDING RECEPTION", W / 2, cardTop + 68);
 
-        drawGoldText(langMode === "ta" ? "22 ஜனவரி 2027" : "22 JANUARY 2027", W / 2, 1215 + yShift, '800 58px "Cinzel", "Noto Serif Tamil", serif');
-
-        ctx.fillStyle = "#4a1910";
-        ctx.font = '600 32px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
-        ctx.fillText(langMode === "ta" ? "வெள்ளிக்கிழமை • இரவு 7:00 – 9:00 மணி" : "Friday • 7:00 PM – 9:00 PM", W / 2, 1295 + yShift);
-
-        drawDivider(W / 2, 1360 + yShift, 380, alpha);
-
-        drawGoldText("Kalyan's Lawn & Banquet Hall", W / 2, 1435 + yShift, '800 44px "Cinzel", serif');
+        drawGoldText(langMode === "ta" ? "22 ஜனவரி 2027" : "22 JANUARY 2027", W / 2, cardTop + 150, '800 58px "Cinzel", "Noto Serif Tamil", serif');
 
         ctx.fillStyle = "#4a1910";
-        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText("Villianur Main Road, Arumbarthapuram", W / 2, 1505 + yShift);
-        ctx.fillText("Puducherry – 605110", W / 2, 1555 + yShift);
+        ctx.font = '600 31px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
+        ctx.fillText(langMode === "ta" ? "வெள்ளிக்கிழமை • இரவு 7 மணி முதல்" : "Friday • 7:00 PM Onwards", W / 2, cardTop + 228);
+
+        drawDivider(W / 2, cardTop + 292, 380, 1);
+
+        drawGoldText(
+          langMode === "ta" ? "கல்யாண்ஸ் லான் & பேங்க்வெட் ஹால்" : "Kalyan's Lawn & Banquet Hall",
+          W / 2,
+          cardTop + 372,
+          '800 42px "Cinzel", "Noto Serif Tamil", serif'
+        );
+
+        ctx.fillStyle = "#4a1910";
+        ctx.font = '600 29px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
+        ctx.fillText(
+          langMode === "ta" ? "அரும்பார்த்தபுரம், புதுச்சேரி" : "Arumbarthapuram, Pondicherry",
+          W / 2,
+          cardTop + 445
+        );
       });
 
       ctx.restore();
     }
 
-    // Scene 5: Grand Finale (23.2s – 28.0s)
+    // Scene 5: Starry Garden Finale (23.5s – 28.0s)
     function renderScene5(t) {
-      const enter = easeOutCubic(seg(t, 23.0, 24.0));
+      const enter = easeOutCubic(seg(t, 23.3, 24.3));
       const fadeOut = clamp((t - 27.1) / 0.9);
       const alpha = enter * (1 - fadeOut);
       if (alpha <= 0.001) return;
@@ -1257,81 +1288,78 @@
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Circular vignette of illustrated couple
-      const vigX = W / 2;
-      const vigY = 640;
-      const vigR = 230;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(vigX, vigY, vigR, 0, Math.PI * 2);
-      ctx.clip();
-      drawCoverImage(ASSETS.coupleArt || ASSETS.couplePhoto, vigX - vigR, vigY - vigR, vigR * 2, vigR * 2, 1.05, 0, 25);
-      ctx.restore();
+      const zoom = lerp(1.03, 1.0, seg(t, 23.3, 28.0));
+      drawCoverImage(ASSETS.coupleChibi, 0, 0, W, H, zoom, 0, 0);
+      drawFairyBorders(t, true);
+      drawButterflies(t, 1.0);
+      drawParticles(t, 0.3);
 
-      ctx.save();
-      ctx.strokeStyle = "#d4a243";
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(vigX, vigY, vigR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      const skyShade = ctx.createLinearGradient(0, 0, 0, 920);
+      skyShade.addColorStop(0, "rgba(10, 10, 18, 0.68)");
+      skyShade.addColorStop(0.8, "rgba(10, 10, 18, 0.25)");
+      skyShade.addColorStop(1, "rgba(10, 10, 18, 0)");
+      ctx.fillStyle = skyShade;
+      ctx.fillRect(0, 0, W, 920);
+
+      if (ASSETS.logo) {
+        ctx.drawImage(ASSETS.logo, W / 2 - 80, 210, 160, 160);
+      }
 
       drawGoldText(
         langMode === "ta" ? "அன்புடன் அழைக்கிறோம்" : "CORDIALLY INVITING YOU",
         W / 2,
-        980,
-        '800 54px "Cinzel", "Noto Serif Tamil", serif'
+        450,
+        '800 50px "Cinzel", "Noto Serif Tamil", serif',
+        true
       );
 
-      ctx.fillStyle = "#4a1910";
-      ctx.font = 'italic 600 36px "Playfair Display", "Noto Serif Tamil", serif';
+      ctx.fillStyle = "#fff5e1";
+      ctx.font = 'italic 600 32px "Playfair Display", "Noto Serif Tamil", serif';
       ctx.textAlign = "center";
       ctx.fillText(
         langMode === "ta"
           ? "உங்கள் வருகையும் ஆசியும் எங்கள் மகிழ்ச்சியை இரட்டிப்பாக்கும்"
-          : "Your presence & blessings will make our evening unforgettable",
+          : "With your presence and blessings",
         W / 2,
-        1075,
-        900
+        535,
+        880
       );
 
-      drawDivider(W / 2, 1165, 440 * enter, alpha);
+      drawDivider(W / 2, 605, 420 * enter, 1);
 
-      if (ASSETS.logo) {
-        ctx.drawImage(ASSETS.logo, W / 2 - 95, 1220, 190, 190);
-      }
-
-      ctx.fillStyle = "#8a421d";
-      ctx.font = '700 34px "Cinzel", serif';
-      ctx.fillText("22 • 01 • 2027   |   PONDICHERRY", W / 2, 1475);
+      ctx.fillStyle = "#f9d67c";
+      ctx.font = '700 32px "Cinzel", serif';
+      ctx.fillText("22 • 01 • 2027   |   7:00 PM   |   PONDICHERRY", W / 2, 680);
 
       ctx.restore();
     }
 
     function renderFrame(t) {
-      drawBackground(t);
-      const boost = (t >= 5.8 && t <= 8.2) ? 1.8 : 0;
-      drawParticles(t, boost);
-      drawFairyBorders(t);
-      drawRoyalFrame();
+      if (t >= 5.2 && t < 23.5) {
+        drawWarmBackdrop(t);
+        const boost = (t >= 6.0 && t <= 8.4) ? 1.8 : 0;
+        drawParticles(t, boost);
+        drawFairyBorders(t, false);
+      } else {
+        ctx.fillStyle = "#0b0b12";
+        ctx.fillRect(0, 0, W, H);
+      }
 
       renderScene1(t);
       renderScene2(t);
-      if (t >= 5.5 && t <= 11.5) {
-        drawButterflies(t, Math.min(1, (t - 5.5) / 1.0) * (1 - clamp((t - 10.6) / 0.9)));
-      }
       renderScene3(t);
       renderScene4(t);
       renderScene5(t);
+      drawRoyalFrame();
 
       progressFill.style.width = `${(clamp(t / DURATION) * 100).toFixed(1)}%`;
       timeLabel.textContent = `${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
 
       const activeIdx =
-        t < 4.8 ? 0 :
+        t < 5.2 ? 0 :
         t < 11.5 ? 1 :
-        t < 17.0 ? 2 :
-        t < 23.2 ? 3 : 4;
+        t < 17.5 ? 2 :
+        t < 23.5 ? 3 : 4;
       sceneItems.forEach((li, idx) => li.classList.toggle("active", idx === activeIdx));
     }
 
@@ -1361,6 +1389,7 @@
     let recordedChunks = [];
 
     function pickSupportedMime() {
+      if (typeof MediaRecorder === "undefined") return null;
       const candidates = [
         { mime: "video/mp4;codecs=avc1,mp4a.40.2", ext: "mp4" },
         { mime: "video/mp4", ext: "mp4" },
@@ -1373,8 +1402,14 @@
 
     function startRecording() {
       if (isRecording) return;
+      if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+        statusLabel.textContent = "Please use Chrome or Edge on Desktop/Android to export video.";
+        return;
+      }
+
       ensureAudioGraph();
-      const { mime, ext } = pickSupportedMime();
+      const chosen = pickSupportedMime();
+      const { mime, ext } = chosen || { mime: "", ext: "webm" };
 
       const videoStream = canvas.captureStream(60);
       const tracks = [...videoStream.getVideoTracks()];
@@ -1424,7 +1459,7 @@
       statusLabel.textContent = "Recording 1080×1920 + Tamil Audio...";
       downloadBox.classList.remove("ready");
 
-      startAudioTrack(0);
+      startAudioTrack(0, true);
       activeRecorder.start(250);
     }
 
@@ -1440,7 +1475,7 @@
       if (isRecording) return;
       isPlaying = !isPlaying;
       playPauseBtn.textContent = isPlaying ? "Pause" : "Play";
-      if (isPlaying) startAudioTrack(elapsed);
+      if (isPlaying) startAudioTrack(elapsed, false);
       else stopAudioTrack();
     });
 
@@ -1449,7 +1484,7 @@
       elapsed = 0;
       isPlaying = true;
       playPauseBtn.textContent = "Pause";
-      startAudioTrack(0);
+      startAudioTrack(0, false);
       renderFrame(0);
     });
 
