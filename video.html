@@ -326,10 +326,10 @@
         <div class="panel-label">Motion Graphics Scenes</div>
         <ul class="scene-list" id="sceneList">
           <li data-scene="0">0.0s – 5.2s · Night Garden &amp; Dancing Couple Intro</li>
-          <li data-scene="1">5.2s – 11.5s · Palace Doors &amp; Royal Couple Portrait</li>
-          <li data-scene="2">11.5s – 17.5s · Parents &amp; Tirukkural Blessing</li>
-          <li data-scene="3">17.5s – 23.5s · Kalyan's Lawn Venue &amp; Reception Time</li>
-          <li data-scene="4">23.5s – 28.0s · Starry Garden Finale &amp; Save The Date</li>
+          <li data-scene="1">5.2s – 11.2s · Save The Date &amp; Floral Arch Pose</li>
+          <li data-scene="2">11.2s – 17.2s · Holding Hands Pose &amp; Family Blessings</li>
+          <li data-scene="3">17.2s – 23.0s · Kalyan's Lawn Venue &amp; Reception Time</li>
+          <li data-scene="4">23.0s – 28.0s · Starry Garden Finale &amp; Outro</li>
         </ul>
       </div>
     </section>
@@ -367,12 +367,10 @@
     const ASSETS = {};
     const assetList = {
       coupleChibi: "assets/video-couple-chibi.jpg",
-      coupleArt: "assets/video-couple-art.jpg",
+      poseSaveDate: "assets/video-pose-savethedate.jpg",
+      poseHandHold: "assets/video-pose-handhold.jpg",
       venueArt: "assets/video-venue-art.jpg",
-      couplePhoto: "assets/couple-photo.jpg",
-      logo: "assets/logo-tight-gold.png",
-      king: "assets/royal-king.png",
-      queen: "assets/royal-queen.png"
+      logo: "assets/logo-tight-gold.png"
     };
 
     function loadAssets() {
@@ -1026,201 +1024,145 @@
       ctx.restore();
     }
 
-    // Scene 2: Palace Doors & Royal Couple Watercolor Portrait (5.2s – 11.5s)
+    // Scene 2: "Save the Date" Floral Arch Pose (5.2s – 11.2s)
     function renderScene2(t) {
       const enter = easeOutCubic(seg(t, 5.0, 5.8));
-      const openProg = easeInOutCubic(seg(t, 5.9, 8.0));
-      const exit = easeInOutCubic(seg(t, 10.7, 11.5));
+      const exit = easeInOutCubic(seg(t, 10.4, 11.2));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      const frameX = W / 2;
-      const frameY = 820;
-      const frameW = 730;
-      const frameH = 920;
+      const zoom = lerp(1.0, 1.06, seg(t, 5.2, 11.2));
+      drawCoverImage(ASSETS.poseSaveDate, 0, 0, W, H, zoom, 0, 0);
+      drawParticles(t, 0.25);
+      drawButterflies(t, 0.75);
 
-      const kenBurns = lerp(1.0, 1.09, seg(t, 6.2, 11.3));
-
+      const textIn = easeOutCubic(seg(t, 5.4, 6.6));
+      const textY = lerp(26, 0, textIn);
       ctx.save();
-      drawArchClip(frameX, frameY, frameW, frameH);
-      ctx.clip();
-      const portrait = ASSETS.coupleArt || ASSETS.couplePhoto;
-      drawCoverImage(portrait, frameX - frameW / 2, frameY - frameH / 2, frameW, frameH, kenBurns, 0, -10);
-      ctx.restore();
+      ctx.globalAlpha *= textIn;
 
-      ctx.save();
-      ctx.strokeStyle = "#d4a243";
-      ctx.lineWidth = 11;
-      drawArchClip(frameX, frameY, frameW, frameH);
-      ctx.stroke();
-      ctx.restore();
-
-      const doorSlide = openProg * 490;
-      const doorAlpha = 1 - clamp((openProg - 0.72) / 0.28);
-      if (doorAlpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha *= doorAlpha;
-        drawPalaceDoor(frameX - frameW / 2 - doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.queen);
-        drawPalaceDoor(frameX + doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.king);
-        ctx.restore();
-      }
-
-      const capIn = easeOutCubic(seg(t, 7.1, 8.2));
-      ctx.save();
-      ctx.globalAlpha *= capIn;
-      const capY = lerp(28, 0, capIn);
-      if (langMode !== "ta") {
-        drawGoldText("Rajalakshmi & Yogeswaran", W / 2, 1410 + capY, 'italic 700 60px "Playfair Display", serif');
-      }
-      if (langMode !== "en") {
-        ctx.fillStyle = "#5c2411";
-        ctx.font = '700 40px "Noto Serif Tamil", serif';
-        ctx.textAlign = "center";
-        ctx.fillText("ராஜலட்சுமி & யோகேஸ்வரன்", W / 2, langMode === "ta" ? 1410 + capY : 1490 + capY);
-      }
-      ctx.fillStyle = "#8a421d";
-      ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+      // "Save the Date" calligraphy inside the floral arch
+      drawGoldText("Save", W / 2, 430 + textY, 'italic 700 108px "Playfair Display", serif', true);
+      ctx.fillStyle = "#fde8b0";
+      ctx.font = 'italic 600 54px "Playfair Display", serif';
       ctx.textAlign = "center";
-      ctx.fillText("TWO SOULS • ONE ROYAL JOURNEY", W / 2, 1565 + capY);
-      ctx.restore();
+      ctx.fillText("the", W / 2, 515 + textY);
+      drawGoldText("Date", W / 2, 595 + textY, 'italic 700 112px "Playfair Display", serif', true);
 
-      ctx.restore();
-    }
+      drawDivider(W / 2, 695, 360 * textIn, 1);
 
-    function drawPalaceDoor(x, y, w, h, silhouetteImg) {
-      ctx.save();
-      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-      grad.addColorStop(0, "#fbe2c4");
-      grad.addColorStop(0.5, "#f4c898");
-      grad.addColorStop(1, "#eab27b");
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "#fff4d6";
+      ctx.font = '700 34px "Cinzel", serif';
+      ctx.fillText("22 JANUARY 2027", W / 2, 755 + textY);
 
-      ctx.strokeStyle = "#b87e24";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + 18, y + 18, w - 36, h - 36);
-
-      if (silhouetteImg) {
-        const iw = w * 0.78;
-        const ih = (silhouetteImg.height / silhouetteImg.width) * iw;
-        ctx.drawImage(silhouetteImg, x + (w - iw) / 2, y + h * 0.56 - ih / 2, iw, ih);
+      if (langMode !== "en") {
+        ctx.fillStyle = "#fde8b0";
+        ctx.font = '700 34px "Noto Serif Tamil", serif';
+        ctx.fillText("22 ஜனவரி 2027", W / 2, 815 + textY);
       }
+
+      ctx.restore();
       ctx.restore();
     }
 
-    // Scene 3: Exact Parents & Tirukkural Blessing (11.5s – 17.5s)
+    // Scene 3: Holding Hands Pose & Family Blessings (11.2s – 17.2s)
     function renderScene3(t) {
-      const enter = easeOutCubic(seg(t, 11.3, 12.2));
-      const exit = easeInOutCubic(seg(t, 16.7, 17.5));
+      const enter = easeOutCubic(seg(t, 11.0, 11.8));
+      const exit = easeInOutCubic(seg(t, 16.4, 17.2));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Tirukkural header from card
+      // Full-bleed holding-hands pastel garden artwork (couple in lower half, clean sky above)
+      const zoom = lerp(1.0, 1.05, seg(t, 11.2, 17.2));
+      drawCoverImage(ASSETS.poseHandHold, 0, 0, W, H, zoom, 0, 0);
+      drawFairyBorders(t, false);
+      drawParticles(t, 0.15);
+
+      // Tirukkural header in top sky
       ctx.fillStyle = "#5c2411";
       ctx.textAlign = "center";
       if (langMode === "ta") {
-        ctx.font = 'italic 600 28px "Noto Serif Tamil", serif';
-        ctx.fillText("அன்பும் அறனும் உடைத்தாயின் இல்வாழ்க்கை", W / 2, 285);
-        ctx.fillText("பண்பும் பயனும் அது.", W / 2, 330);
+        ctx.font = 'italic 600 26px "Noto Serif Tamil", serif';
+        ctx.fillText("அன்பும் அறனும் உடைத்தாயின் இல்வாழ்க்கை", W / 2, 225);
+        ctx.fillText("பண்பும் பயனும் அது.", W / 2, 265);
       } else {
-        ctx.font = 'italic 600 28px "Playfair Display", serif';
-        ctx.fillText("When love and virtue in domestic life abound,", W / 2, 285);
-        ctx.fillText("Both grace and fruition are found.", W / 2, 330);
+        ctx.font = 'italic 600 26px "Playfair Display", serif';
+        ctx.fillText("When love and virtue in domestic life abound,", W / 2, 225);
+        ctx.fillText("Both grace and fruition are found.", W / 2, 265);
       }
 
-      drawDivider(W / 2, 390, 420 * enter, 1);
+      drawDivider(W / 2, 310, 380 * enter, 1);
 
-      // Bride Card (Exact card details: Late Mr. Velmurugan - Mrs. Abirami)
-      const c1 = easeOutCubic(seg(t, 11.6, 12.6));
-      const y1 = 460 + lerp(40, 0, c1);
-      drawInfoCard(95, y1, W - 190, 470, c1, () => {
+      // Compact semi-translucent family cards in the open upper 45% sky (above couple's heads!)
+      const c1 = easeOutCubic(seg(t, 11.3, 12.2));
+      const y1 = 345 + lerp(26, 0, c1);
+      drawInfoCard(90, y1, W - 180, 210, c1, () => {
         ctx.fillStyle = "#9e6417";
-        ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(langMode === "ta" ? "மணமகள்" : "THE BRIDE", W / 2, y1 + 68);
+        ctx.fillText(langMode === "ta" ? "மணமகள் • பெண் வீட்டார்" : "THE BRIDE", W / 2, y1 + 42);
 
         if (langMode === "ta") {
           ctx.fillStyle = "#4a1910";
-          ctx.font = '600 29px "Noto Serif Tamil", serif';
-          ctx.fillText("தெய்வத்திரு. வேல்முருகன் – திருமதி. அபிராமி", W / 2, y1 + 140, 820);
-          ctx.fillStyle = "#7a3518";
-          ctx.font = 'italic 600 26px "Noto Serif Tamil", serif';
-          ctx.fillText("அவர்களின் அன்பு மகள்", W / 2, y1 + 195);
-          drawGoldText("ராஜலட்சுமி", W / 2, y1 + 290, '800 62px "Noto Serif Tamil", serif');
+          ctx.font = '600 25px "Noto Serif Tamil", serif';
+          ctx.fillText("தெய்வத்திரு. வேல்முருகன் – திருமதி. அபிராமி மகள்", W / 2, y1 + 92, 820);
+          drawGoldText("ராஜலட்சுமி", W / 2, y1 + 154, '800 44px "Noto Serif Tamil", serif');
         } else {
           ctx.fillStyle = "#4a1910";
-          ctx.font = '700 32px "Playfair Display", serif';
-          ctx.fillText("Late Mr. Velmurugan – Mrs. Abirami", W / 2, y1 + 140, 820);
-          ctx.fillStyle = "#7a3518";
-          ctx.font = 'italic 600 27px "Playfair Display", serif';
-          ctx.fillText("their beloved daughter", W / 2, y1 + 195);
-          drawGoldText("RAJALAKSHMI", W / 2, y1 + 285, '800 58px "Cinzel", serif');
-          if (langMode === "bilingual") {
-            ctx.fillStyle = "#5c2411";
-            ctx.font = '700 32px "Noto Serif Tamil", serif';
-            ctx.fillText("ராஜலட்சுமி", W / 2, y1 + 360);
-          }
+          ctx.font = '700 27px "Playfair Display", serif';
+          ctx.fillText("Late Mr. Velmurugan – Mrs. Abirami", W / 2, y1 + 88, 820);
+          drawGoldText("RAJALAKSHMI", W / 2, y1 + 148, '800 42px "Cinzel", serif');
         }
       });
 
-      // Groom Card (Exact card details: Mr. R. Ravi - Mrs. R. Sridevi)
-      const c2 = easeOutCubic(seg(t, 12.2, 13.2));
-      const y2 = 990 + lerp(40, 0, c2);
-      drawInfoCard(95, y2, W - 190, 470, c2, () => {
+      const c2 = easeOutCubic(seg(t, 11.9, 12.8));
+      const y2 = 578 + lerp(26, 0, c2);
+      drawInfoCard(90, y2, W - 180, 210, c2, () => {
         ctx.fillStyle = "#9e6417";
-        ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
+        ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = "center";
-        ctx.fillText(langMode === "ta" ? "மணமகன்" : "THE GROOM", W / 2, y2 + 68);
+        ctx.fillText(langMode === "ta" ? "மணமகன் • மாப்பிள்ளை வீட்டார்" : "THE GROOM", W / 2, y2 + 42);
 
         if (langMode === "ta") {
           ctx.fillStyle = "#4a1910";
-          ctx.font = '600 29px "Noto Serif Tamil", serif';
-          ctx.fillText("திரு. ர. ரவி – திருமதி. ர. ஸ்ரீதேவி", W / 2, y2 + 140, 820);
-          ctx.fillStyle = "#7a3518";
-          ctx.font = 'italic 600 26px "Noto Serif Tamil", serif';
-          ctx.fillText("அவர்களின் அன்பு மகன்", W / 2, y2 + 195);
-          drawGoldText("யோகேஸ்வரன்", W / 2, y2 + 290, '800 62px "Noto Serif Tamil", serif');
+          ctx.font = '600 25px "Noto Serif Tamil", serif';
+          ctx.fillText("திரு. ர. ரவி – திருமதி. ர. ஸ்ரீதேவி மகன்", W / 2, y2 + 92, 820);
+          drawGoldText("யோகேஸ்வரன்", W / 2, y2 + 154, '800 44px "Noto Serif Tamil", serif');
         } else {
           ctx.fillStyle = "#4a1910";
-          ctx.font = '700 32px "Playfair Display", serif';
-          ctx.fillText("Mr. R. Ravi – Mrs. R. Sridevi", W / 2, y2 + 140, 820);
-          ctx.fillStyle = "#7a3518";
-          ctx.font = 'italic 600 27px "Playfair Display", serif';
-          ctx.fillText("their beloved son", W / 2, y2 + 195);
-          drawGoldText("YOGESWARAN", W / 2, y2 + 285, '800 58px "Cinzel", serif');
-          if (langMode === "bilingual") {
-            ctx.fillStyle = "#5c2411";
-            ctx.font = '700 32px "Noto Serif Tamil", serif';
-            ctx.fillText("யோகேஸ்வரன்", W / 2, y2 + 360);
-          }
+          ctx.font = '700 27px "Playfair Display", serif';
+          ctx.fillText("Mr. R. Ravi – Mrs. R. Sridevi", W / 2, y2 + 88, 820);
+          drawGoldText("YOGESWARAN", W / 2, y2 + 148, '800 42px "Cinzel", serif');
         }
       });
 
       ctx.restore();
     }
 
-    // Scene 4: Kalyan's Lawn Venue Art & Reception Details (17.5s – 23.5s)
+    // Scene 4: Kalyan's Lawn Venue Art & Reception Details (17.2s – 23.0s)
     function renderScene4(t) {
-      const enter = easeOutCubic(seg(t, 17.3, 18.2));
-      const exit = easeInOutCubic(seg(t, 22.7, 23.5));
+      const enter = easeOutCubic(seg(t, 17.0, 17.9));
+      const exit = easeInOutCubic(seg(t, 22.2, 23.0));
       const alpha = enter * (1 - exit);
       if (alpha <= 0.001) return;
 
       ctx.save();
       ctx.globalAlpha = alpha;
+
+      drawWarmBackdrop(t);
+      drawParticles(t, 0.2);
+      drawFairyBorders(t, false);
 
       ctx.fillStyle = "#8a421d";
       ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = "center";
-      ctx.fillText(langMode === "ta" ? "வரவேற்பு நிகழ்வு & இடம்" : "SAVE THE DATE & ROYAL VENUE", W / 2, 235);
+      ctx.fillText(langMode === "ta" ? "வரவேற்பு நிகழ்வு & இடம்" : "RECEPTION TIME & ROYAL VENUE", W / 2, 235);
 
       drawDivider(W / 2, 285, 460 * enter, 1);
 
@@ -1228,7 +1170,7 @@
       const vY = 670;
       const vW = 760;
       const vH = 650;
-      const venueZoom = lerp(1.0, 1.07, seg(t, 17.5, 23.2));
+      const venueZoom = lerp(1.0, 1.07, seg(t, 17.2, 22.8));
 
       ctx.save();
       drawArchClip(vX, vY, vW, vH);
@@ -1278,9 +1220,9 @@
       ctx.restore();
     }
 
-    // Scene 5: Starry Garden Finale (23.5s – 28.0s)
+    // Scene 5: Starry Garden Finale (23.0s – 28.0s)
     function renderScene5(t) {
-      const enter = easeOutCubic(seg(t, 23.3, 24.3));
+      const enter = easeOutCubic(seg(t, 22.8, 23.8));
       const fadeOut = clamp((t - 27.1) / 0.9);
       const alpha = enter * (1 - fadeOut);
       if (alpha <= 0.001) return;
@@ -1288,7 +1230,7 @@
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      const zoom = lerp(1.03, 1.0, seg(t, 23.3, 28.0));
+      const zoom = lerp(1.03, 1.0, seg(t, 23.0, 28.0));
       drawCoverImage(ASSETS.coupleChibi, 0, 0, W, H, zoom, 0, 0);
       drawFairyBorders(t, true);
       drawButterflies(t, 1.0);
@@ -1335,15 +1277,8 @@
     }
 
     function renderFrame(t) {
-      if (t >= 5.2 && t < 23.5) {
-        drawWarmBackdrop(t);
-        const boost = (t >= 6.0 && t <= 8.4) ? 1.8 : 0;
-        drawParticles(t, boost);
-        drawFairyBorders(t, false);
-      } else {
-        ctx.fillStyle = "#0b0b12";
-        ctx.fillRect(0, 0, W, H);
-      }
+      ctx.fillStyle = "#160a08";
+      ctx.fillRect(0, 0, W, H);
 
       renderScene1(t);
       renderScene2(t);
@@ -1357,9 +1292,9 @@
 
       const activeIdx =
         t < 5.2 ? 0 :
-        t < 11.5 ? 1 :
-        t < 17.5 ? 2 :
-        t < 23.5 ? 3 : 4;
+        t < 11.2 ? 1 :
+        t < 17.2 ? 2 :
+        t < 23.0 ? 3 : 4;
       sceneItems.forEach((li, idx) => li.classList.toggle("active", idx === activeIdx));
     }
 
