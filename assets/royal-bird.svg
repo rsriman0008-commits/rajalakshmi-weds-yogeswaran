@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160">
+  <defs>
+    <!-- Gold body gradient -->
+    <radialGradient id="bodyGold" cx="45%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#fffde7"/>
+      <stop offset="30%" stop-color="#ffd54f"/>
+      <stop offset="65%" stop-color="#e5a01a"/>
+      <stop offset="100%" stop-color="#b8721a"/>
+    </radialGradient>
+    <!-- Wing gradient -->
+    <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe082"/>
+      <stop offset="50%" stop-color="#f9a825"/>
+      <stop offset="100%" stop-color="#b8721a"/>
+    </linearGradient>
+    <!-- Tail feather gradient -->
+    <linearGradient id="tailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd740"/>
+      <stop offset="40%" stop-color="#e5a01a"/>
+      <stop offset="100%" stop-color="#8d6e00" stop-opacity="0.6"/>
+    </linearGradient>
+    <!-- Eye spot on tail feathers -->
+    <radialGradient id="eyeSpot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1a237e"/>
+      <stop offset="40%" stop-color="#283593"/>
+      <stop offset="70%" stop-color="#42a5f5"/>
+      <stop offset="100%" stop-color="#e3f2fd" stop-opacity="0.3"/>
+    </radialGradient>
+    <!-- Glow filter -->
+    <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="glow"/>
+      <feComposite in="SourceGraphic" in2="glow" operator="over"/>
+    </filter>
+    <!-- Soft glow for whole bird -->
+    <filter id="birdAura" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feColorMatrix type="matrix" values="1 0.8 0 0 0  0.8 0.6 0 0 0  0 0.2 0 0 0  0 0 0 0.5 0" in="blur" result="colored"/>
+      <feMerge><feMergeNode in="colored"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    @keyframes steadyWingFlap {
+      0%, 100% {
+        transform: rotate(0deg) scaleY(1);
+      }
+      50% {
+        transform: rotate(-24deg) scaleY(0.42);
+      }
+    }
+    .steady-wing {
+      transform-origin: 55px 75px;
+      animation: steadyWingFlap 0.26s ease-in-out infinite alternate;
+    }
+    @keyframes steadyTailFlutter {
+      0%, 100% {
+        transform: rotate(0deg);
+      }
+      50% {
+        transform: rotate(4deg);
+      }
+    }
+    .steady-tail {
+      transform-origin: 108px 88px;
+      animation: steadyTailFlutter 0.38s ease-in-out infinite alternate;
+    }
+  </style>
+
+  <!-- === TAIL FEATHERS (behind body with steady flutter) === -->
+  <g class="steady-tail" opacity="0.95" filter="url(#goldGlow)">
+    <!-- Center tail feather (longest) -->
+    <path d="M 108,88 Q 165,80 198,52 Q 185,78 180,105 Q 155,100 108,92 Z"
+          fill="url(#tailGrad)" opacity="0.88"/>
+    <!-- Upper tail feather -->
+    <path d="M 108,80 Q 162,55 196,28 Q 180,55 172,88 Q 148,88 108,80 Z"
+          fill="url(#tailGrad)" opacity="0.78"/>
+    <!-- Lower tail feather -->
+    <path d="M 110,96 Q 162,105 196,138 Q 174,118 165,105 Q 148,106 110,98 Z"
+          fill="url(#tailGrad)" opacity="0.72"/>
+    <!-- Thin top feather -->
+    <path d="M 106,74 Q 148,40 182,14 Q 170,40 162,72 Q 140,78 106,76 Z"
+          fill="url(#tailGrad)" opacity="0.58"/>
+    <!-- Thin bottom feather -->
+    <path d="M 112,102 Q 155,128 185,155 Q 168,138 160,116 Q 142,112 112,104 Z"
+          fill="url(#tailGrad)" opacity="0.52"/>
+
+    <!-- Eye spots on main tail feathers -->
+    <ellipse cx="170" cy="66" rx="7" ry="5" fill="url(#eyeSpot)" opacity="0.85"/>
+    <ellipse cx="174" cy="98" rx="6" ry="4" fill="url(#eyeSpot)" opacity="0.75"/>
+    <ellipse cx="168" cy="40" rx="5" ry="3.5" fill="url(#eyeSpot)" opacity="0.65"/>
+    <ellipse cx="170" cy="126" rx="5" ry="3" fill="url(#eyeSpot)" opacity="0.55"/>
+
+    <!-- Gold veins on feathers -->
+    <line x1="108" y1="88" x2="195" y2="52" stroke="#ffd740" stroke-width="0.8" opacity="0.6"/>
+    <line x1="108" y1="80" x2="193" y2="30" stroke="#ffd740" stroke-width="0.6" opacity="0.5"/>
+    <line x1="110" y1="96" x2="192" y2="136" stroke="#ffd740" stroke-width="0.6" opacity="0.5"/>
+  </g>
+
+  <!-- === BODY === -->
+  <g filter="url(#birdAura)">
+    <!-- Main body -->
+    <ellipse cx="80" cy="90" rx="42" ry="28" fill="url(#bodyGold)"/>
+
+    <!-- STEADY FLAPPING WING -->
+    <g class="steady-wing">
+      <!-- Wing upper spread -->
+      <path d="M 55,75 Q 68,42 110,35 Q 100,55 92,68 Q 76,70 55,75 Z"
+            fill="url(#wingGrad)" opacity="0.95"/>
+      <!-- Wing lower detail -->
+      <path d="M 55,76 Q 70,82 100,80 Q 88,86 68,88 Q 60,84 55,78 Z"
+            fill="#b8721a" opacity="0.5"/>
+      <!-- Wing feather lines -->
+      <path d="M 65,66 Q 72,46 88,38" stroke="#ffe082" stroke-width="1.2" fill="none" opacity="0.7"/>
+      <path d="M 72,63 Q 80,45 95,36" stroke="#ffe082" stroke-width="1" fill="none" opacity="0.6"/>
+      <path d="M 80,61 Q 88,46 102,38" stroke="#ffe082" stroke-width="0.9" fill="none" opacity="0.5"/>
+    </g>
+
+    <!-- === HEAD & NECK === -->
+    <!-- Neck -->
+    <path d="M 48,80 Q 32,70 24,56 Q 30,60 42,68 Q 44,74 48,80 Z" fill="#f9a825"/>
+    <!-- Head -->
+    <circle cx="20" cy="52" r="13" fill="url(#bodyGold)"/>
+    <!-- Crown/crest feathers on head -->
+    <path d="M 16,41 Q 14,28 16,18 Q 18,27 20,22 Q 22,30 24,20 Q 25,30 26,24 Q 27,32 28,26 Q 27,36 24,41 Z"
+          fill="#ffd740"/>
+    <!-- Beak -->
+    <path d="M 8,50 Q 2,47 -4,46 Q 2,51 8,52 Z" fill="#e5a01a"/>
+    <!-- Eye -->
+    <circle cx="16" cy="50" r="3.5" fill="#1a0a00"/>
+    <circle cx="17" cy="49" r="1.2" fill="#fffde7"/>
+    <circle cx="17.5" cy="48.5" r="0.7" fill="white"/>
+
+    <!-- === LEGS / TALONS (extended down to hold card) === -->
+    <line x1="70" y1="114" x2="68" y2="136" stroke="#c77800" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="85" y1="116" x2="83" y2="138" stroke="#c77800" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Foot toes gripping -->
+    <line x1="68" y1="136" x2="60" y2="144" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="136" x2="68" y2="145" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="68" y1="136" x2="76" y2="144" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="83" y1="138" x2="75" y2="146" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="83" y1="138" x2="83" y2="147" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="83" y1="138" x2="91" y2="145" stroke="#c77800" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- === TRAILING SILK RIBBON === -->
+    <path d="M -4,46 Q -18,36 -28,20 Q -24,30 -20,42 Q -15,38 -10,46 Q -18,50 -28,56" 
+          stroke="#ffd740" stroke-width="1.5" fill="none" stroke-dasharray="2,2" opacity="0.7"/>
+
+    <!-- === GOLD SHIMMER HIGHLIGHTS === -->
+    <ellipse cx="65" cy="80" rx="12" ry="6" fill="white" opacity="0.15"/>
+    <ellipse cx="22" cy="47" rx="5" ry="3" fill="white" opacity="0.22"/>
+  </g>
+</svg>
