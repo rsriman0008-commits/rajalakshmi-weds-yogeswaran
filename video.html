@@ -628,6 +628,7 @@
     };
     const seg = (t, start, end) => clamp((t - start) / (end - start));
 
+    // Deterministic particles (petals + golden sparkles + butterflies)
     const particles = Array.from({ length: 76 }, (_, i) => ({
       x: ((i * 197) % 1080),
       y: ((i * 313) % 1920),
@@ -638,6 +639,134 @@
       rotSpeed: ((i % 2 === 0 ? 1 : -1) * (0.6 + (i % 4) * 0.3)),
       kind: i % 3 === 0 ? "petal" : "gold"
     }));
+
+    const butterflies = Array.from({ length: 6 }, (_, i) => ({
+      baseX: 160 + i * 150,
+      baseY: 980 + (i % 3) * 170,
+      phase: i * 1.4,
+      scale: 0.75 + (i % 3) * 0.22
+    }));
+
+    function drawFairyBorders(t) {
+      ctx.save();
+      // Draped top fairy-light festoons (Pin 1 & Pin 2)
+      const swags = 3;
+      const swagW = (W - 120) / swags;
+      ctx.strokeStyle = "rgba(184, 126, 36, 0.45)";
+      ctx.lineWidth = 2;
+      for (let s = 0; s < swags; s++) {
+        const x0 = 60 + s * swagW;
+        const x1 = x0 + swagW;
+        const xm = (x0 + x1) / 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, 58);
+        ctx.quadraticCurveTo(xm, 145, x1, 58);
+        ctx.stroke();
+
+        // Warm twinkling bulbs along each swag
+        for (let b = 1; b <= 7; b++) {
+          const u = b / 8;
+          const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * xm + u * u * x1;
+          const by = (1 - u) * (1 - u) * 58 + 2 * (1 - u) * u * 145 + u * u * 58;
+          const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + s * 3 + b));
+          ctx.save();
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = "#fff4bd";
+          ctx.shadowColor = "#f7b733";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(bx, by + 5, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Vertical fairy-light strands along left & right edges (Pin 1 & Pin 2)
+      [78, W - 78].forEach((sx, sideIdx) => {
+        ctx.strokeStyle = "rgba(212, 167, 84, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, 64);
+        ctx.lineTo(sx, 1180);
+        ctx.stroke();
+
+        for (let k = 0; k < 13; k++) {
+          const ly = 110 + k * 84;
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.8 + k * 0.9 + sideIdx * 2));
+          ctx.save();
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = "#ffeaa0";
+          ctx.shadowColor = "#f6b93b";
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(sx, ly, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // 5 Gently swaying golden bell / jhumka ornaments at top (Pin 3)
+      const bellXs = [210, 375, 540, 705, 870];
+      bellXs.forEach((bx, idx) => {
+        const drop = idx === 2 ? 95 : (idx === 1 || idx === 3 ? 78 : 64);
+        const sway = Math.sin(t * 1.6 + idx * 0.8) * 0.05;
+        ctx.save();
+        ctx.translate(bx, 54);
+        ctx.rotate(sway);
+        ctx.strokeStyle = "#c98f2b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, drop);
+        ctx.stroke();
+
+        // Dome bell
+        ctx.fillStyle = "#e0aa3e";
+        ctx.beginPath();
+        ctx.arc(0, drop + 12, 13, Math.PI, 0, false);
+        ctx.lineTo(17, drop + 22);
+        ctx.lineTo(-17, drop + 22);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pearl drop
+        ctx.fillStyle = "#fff5d6";
+        ctx.beginPath();
+        ctx.arc(0, drop + 27, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawButterflies(t, alpha = 1) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      butterflies.forEach((b) => {
+        const bx = b.baseX + Math.sin(t * 0.9 + b.phase) * 55;
+        const by = b.baseY + Math.cos(t * 1.2 + b.phase) * 35;
+        const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 8.5 + b.phase));
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(Math.sin(t * 1.1 + b.phase) * 0.25);
+        ctx.scale(b.scale, b.scale);
+        ctx.globalAlpha = 0.55 * alpha;
+        ctx.fillStyle = "#fffaf0";
+        ctx.shadowColor = "#f7d57a";
+        ctx.shadowBlur = 10;
+
+        // Left & right wings
+        ctx.beginPath();
+        ctx.ellipse(-10 * flap, -4, 12 * flap, 8, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(10 * flap, -4, 12 * flap, 8, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(-7 * flap, 7, 8 * flap, 6, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(7 * flap, 7, 8 * flap, 6, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
 
     function drawCoverImage(img, x, y, w, h, zoom = 1, panX = 0, panY = 0) {
       if (!img) return;
@@ -1183,10 +1312,14 @@
       drawBackground(t);
       const boost = (t >= 5.8 && t <= 8.2) ? 1.8 : 0;
       drawParticles(t, boost);
+      drawFairyBorders(t);
       drawRoyalFrame();
 
       renderScene1(t);
       renderScene2(t);
+      if (t >= 5.5 && t <= 11.5) {
+        drawButterflies(t, Math.min(1, (t - 5.5) / 1.0) * (1 - clamp((t - 10.6) / 0.9)));
+      }
       renderScene3(t);
       renderScene4(t);
       renderScene5(t);
