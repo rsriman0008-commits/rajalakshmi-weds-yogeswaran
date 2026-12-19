@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rajalakshmi &amp; Yogeswaran — Motion Graphics Invitation Video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Serif+Tamil:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a0b07;
+      --panel: #27120c;
+      --gold: #f5d27a;
+      --gold-dark: #c58e2b;
+      --peach: #fde6ce;
+      --text: #fff7ee;
+      --muted: #d6b69d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #35160e 0%, #160805 70%);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      gap: 20px;
+    }
+
+    .studio-header {
+      text-align: center;
+      max-width: 720px;
+    }
+
+    .studio-header h1 {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .studio-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .studio-layout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: min(360px, 90vw);
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(245, 210, 122, 0.45);
+      background: #fff6eb;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-panel {
+      width: min(400px, 92vw);
+      background: rgba(39, 18, 12, 0.9);
+      border: 1px solid rgba(245, 210, 122, 0.28);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .lang-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 210, 122, 0.3);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--peach);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(135deg, #f7d57a, #c98e27);
+      color: #2b0d06;
+      border-color: transparent;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 210, 122, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      color: #2a0c05;
+      background: linear-gradient(135deg, #fde89c 0%, #e4b14a 50%, #c98924 100%);
+      box-shadow: 0 10px 26px rgba(228, 177, 74, 0.35);
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #f7d57a, #ffae52);
+      transition: width 0.08s linear;
+    }
+
+    .status-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .scene-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .scene-list li {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid transparent;
+    }
+
+    .scene-list li.active {
+      color: var(--gold);
+      background: rgba(245, 210, 122, 0.1);
+      border-left-color: var(--gold);
+    }
+
+    .download-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(68, 180, 108, 0.12);
+      border: 1px solid rgba(90, 210, 130, 0.4);
+    }
+
+    .download-box.ready { display: flex; }
+
+    .download-box a {
+      color: #9ff7bc;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(90, 210, 130, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <header class="studio-header">
+    <h1>Rajalakshmi &amp; Yogeswaran · Motion Invitation Video</h1>
+    <p>Full HD 1080×1920 (9:16 Vertical) animated motion-graphics invitation ready for WhatsApp &amp; Instagram Reels.</p>
+  </header>
+
+  <main class="studio-layout">
+    <div class="stage-wrap">
+      <canvas id="videoCanvas" width="1080" height="1920"></canvas>
+    </div>
+
+    <section class="controls-panel">
+      <div>
+        <div class="panel-label">1. Video Language</div>
+        <div class="lang-pills">
+          <button class="pill-btn active" data-mode="bilingual">Ta + En</button>
+          <button class="pill-btn" data-mode="en">English</button>
+          <button class="pill-btn" data-mode="ta">தமிழ்</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-label">2. Preview Playback</div>
+        <div class="action-row">
+          <button class="btn" id="playPauseBtn">Pause</button>
+          <button class="btn" id="replayBtn">Replay</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-label">3. Export Full HD Video (24s)</div>
+        <button class="btn btn-primary" id="exportBtn">Render &amp; Download HD Video</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-text">
+          <span id="statusLabel">Loading assets...</span>
+          <span id="timeLabel">0.0s / 24.0s</span>
+        </div>
+      </div>
+
+      <div class="download-box" id="downloadBox">
+        <span style="font-size:0.84rem; color:#d7ffe4;">Video rendered cleanly!</span>
+        <a id="downloadLink" download="Rajalakshmi-Yogeswaran-Invitation.mp4">Download Video Again</a>
+      </div>
+
+      <div>
+        <div class="panel-label">Motion Graphics Scenes</div>
+        <ul class="scene-list" id="sceneList">
+          <li data-scene="0">0.0s – 4.2s · Royal Crest &amp; Mandala Overture</li>
+          <li data-scene="1">4.2s – 10.0s · Palace Doors &amp; Couple Photo Reveal</li>
+          <li data-scene="2">10.0s – 15.2s · Bride, Groom &amp; Parents Blessing</li>
+          <li data-scene="3">15.2s – 20.5s · Date, Time &amp; Pondicherry Venue</li>
+          <li data-scene="4">20.5s – 24.0s · Grand Finale &amp; Save The Date</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("videoCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = 1080;
+    const H = 1920;
+    const DURATION = 24.0;
+
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const progressFill = document.getElementById("progressFill");
+    const statusLabel = document.getElementById("statusLabel");
+    const timeLabel = document.getElementById("timeLabel");
+    const downloadBox = document.getElementById("downloadBox");
+    const downloadLink = document.getElementById("downloadLink");
+    const sceneItems = Array.from(document.querySelectorAll("#sceneList li"));
+    const modeButtons = Array.from(document.querySelectorAll(".pill-btn"));
+
+    let langMode = "bilingual";
+    let isPlaying = false;
+    let isRecording = false;
+    let elapsed = 0;
+    let lastTimestamp = 0;
+
+    // Load invitation assets
+    const ASSETS = {};
+    const assetList = {
+      couple: "assets/couple-photo.jpg",
+      logo: "assets/logo-tight-gold.png",
+      king: "assets/royal-king.png",
+      queen: "assets/royal-queen.png"
+    };
+
+    function loadAssets() {
+      const entries = Object.entries(assetList);
+      return Promise.all(
+        entries.map(([key, src]) => new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => { ASSETS[key] = img; resolve(); };
+          img.onerror = () => { ASSETS[key] = null; resolve(); };
+          img.src = src;
+        }))
+      );
+    }
+
+    // Utility easing & math
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOutCubic = t => {
+      const x = clamp(t);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const seg = (t, start, end) => clamp((t - start) / (end - start));
+
+    // Deterministic particles (petals + golden sparkles)
+    const particles = Array.from({ length: 68 }, (_, i) => ({
+      x: ((i * 197) % 1080),
+      y: ((i * 313) % 1920),
+      size: 5 + (i % 7) * 2.2,
+      speedY: 45 + (i % 9) * 14,
+      speedX: ((i % 5) - 2) * 14,
+      phase: i * 0.7,
+      rotSpeed: ((i % 2 === 0 ? 1 : -1) * (0.6 + (i % 4) * 0.3)),
+      kind: i % 3 === 0 ? "petal" : "gold"
+    }));
+
+    function drawBackground(t) {
+      // Warm peach & champagne silk gradient
+      const shift = Math.sin(t * 0.35) * 80;
+      const bg = ctx.createLinearGradient(0, 0, W, H + shift);
+      bg.addColorStop(0, "#fffaf3");
+      bg.addColorStop(0.32, "#fdebd7");
+      bg.addColorStop(0.68, "#fad7b5");
+      bg.addColorStop(1, "#fff2e2");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft radial spotlight
+      const glow = ctx.createRadialGradient(W / 2, H * 0.44, 60, W / 2, H * 0.44, 780);
+      glow.addColorStop(0, "rgba(255, 252, 238, 0.92)");
+      glow.addColorStop(0.55, "rgba(253, 230, 198, 0.35)");
+      glow.addColorStop(1, "rgba(212, 167, 84, 0.08)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Rotating sacred mandala watermark
+      drawMandala(W / 2, H * 0.46, 520, t * 0.14, 0.13);
+      drawMandala(W / 2, H * 0.46, 360, -t * 0.2, 0.1);
+    }
+
+    function drawMandala(cx, cy, radius, angle, alpha) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#b87e24";
+      ctx.lineWidth = 2;
+
+      [1, 0.85, 0.65, 0.42].forEach((r, idx) => {
+        ctx.beginPath();
+        if (idx % 2 === 1) ctx.setLineDash([10, 8]);
+        else ctx.setLineDash([]);
+        ctx.arc(0, 0, radius * r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      ctx.setLineDash([]);
+      const petals = 16;
+      for (let i = 0; i < petals; i++) {
+        ctx.save();
+        ctx.rotate((Math.PI * 2 * i) / petals);
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.42);
+        ctx.quadraticCurveTo(radius * 0.14, -radius * 0.72, 0, -radius * 0.96);
+        ctx.quadraticCurveTo(-radius * 0.14, -radius * 0.72, 0, -radius * 0.42);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawRoyalFrame(t) {
+      // Double antique gold border with corner ornaments
+      ctx.save();
+      const goldGrad = ctx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, "#b87f24");
+      goldGrad.addColorStop(0.5, "#f5d47d");
+      goldGrad.addColorStop(1, "#9b6414");
+
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+
+      // Corner lotus flourishes
+      const corners = [
+        [52, 52, 0],
+        [W - 52, 52, Math.PI / 2],
+        [W - 52, H - 52, Math.PI],
+        [52, H - 52, -Math.PI / 2]
+      ];
+      corners.forEach(([x, y, rot]) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = "#c98f2b";
+        ctx.beginPath();
+        ctx.arc(16, 16, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, 48);
+        ctx.quadraticCurveTo(18, 18, 48, 0);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#c98f2b";
+        ctx.stroke();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawParticles(t, boost = 0) {
+      ctx.save();
+      particles.forEach((p, idx) => {
+        const y = (p.y + t * p.speedY * (1 + boost)) % (H + 80) - 40;
+        const x = (p.x + Math.sin(t * 1.4 + p.phase) * 34 + t * p.speedX + W) % W;
+        const rot = t * p.rotSpeed + p.phase;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        if (p.kind === "petal") {
+          ctx.globalAlpha = 0.72;
+          ctx.fillStyle = idx % 2 === 0 ? "#e8688c" : "#f7a246";
+          ctx.beginPath();
+          ctx.moveTo(0, -p.size);
+          ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.3, p.size * 0.8, p.size * 0.8, 0, p.size);
+          ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.8, -p.size * 0.9, -p.size * 0.3, 0, -p.size);
+          ctx.fill();
+        } else {
+          const twinkle = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + p.phase));
+          ctx.globalAlpha = twinkle;
+          ctx.fillStyle = "#f9d66c";
+          ctx.shadowColor = "#f5b82e";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawGoldText(text, x, y, font, align = "center", maxWidth = 920) {
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      const g = ctx.createLinearGradient(x - 260, y - 30, x + 260, y + 30);
+      g.addColorStop(0, "#7c470b");
+      g.addColorStop(0.32, "#c68924");
+      g.addColorStop(0.5, "#f4cf6a");
+      g.addColorStop(0.7, "#b67919");
+      g.addColorStop(1, "#6b3b08");
+      ctx.fillStyle = g;
+      ctx.fillText(text, x, y, maxWidth);
+      ctx.restore();
+    }
+
+    function drawDivider(cx, cy, width, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createLinearGradient(cx - width / 2, cy, cx + width / 2, cy);
+      g.addColorStop(0, "rgba(184, 126, 36, 0)");
+      g.addColorStop(0.5, "#c98e27");
+      g.addColorStop(1, "rgba(184, 126, 36, 0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - width / 2, cy);
+      ctx.lineTo(cx + width / 2, cy);
+      ctx.stroke();
+
+      ctx.fillStyle = "#c98e27";
+      ctx.translate(cx, cy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-7, -7, 14, 14);
+      ctx.restore();
+    }
+
+    // Scene 1: 0.0s – 4.2s
+    function renderScene1(t) {
+      const enter = easeOutCubic(seg(t, 0.0, 1.1));
+      const exit = easeInOutCubic(seg(t, 3.4, 4.2));
+      const alpha = enter * (1 - exit);
+      if (alpha <= 0.001) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Rotating sunbeams behind monogram
+      ctx.save();
+      ctx.translate(W / 2, 660);
+      ctx.rotate(t * 0.25);
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        const rayGrad = ctx.createLinearGradient(0, 0, 0, -420);
+        rayGrad.addColorStop(0, "rgba(232, 180, 74, 0.26)");
+        rayGrad.addColorStop(1, "rgba(232, 180, 74, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.lineTo(26, 0);
+        ctx.lineTo(70, -420);
+        ctx.lineTo(-70, -420);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Monogram crest
+      const crestScale = lerp(0.75, 1.0, enter) * lerp(1, 1.08, exit);
+      if (ASSETS.logo) {
+        ctx.save();
+        ctx.translate(W / 2, 660);
+        ctx.scale(crestScale, crestScale);
+        ctx.shadowColor = "rgba(180, 120, 24, 0.35)";
+        ctx.shadowBlur = 32;
+        ctx.drawImage(ASSETS.logo, -190, -190, 380, 380);
+        ctx.restore();
+      }
+
+      const textY = lerp(42, 0, enter);
+      ctx.fillStyle = "#8a421d";
+      ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = "center";
+      if (langMode !== "ta") {
+        ctx.fillText("WEDDING RECEPTION INVITATION", W / 2, 960 + textY);
+      }
+      if (langMode !== "en") {
+        ctx.font = '700 40px "Noto Serif Tamil", serif';
+        ctx.fillText("திருமண வரவேற்பு அழைப்பிதழ்", W / 2, langMode === "ta" ? 970 + textY : 1025 + textY);
+      }
+
+      drawDivider(W / 2, 1100, 480 * enter, alpha);
+
+      if (langMode !== "ta") {
+        drawGoldText("RAJALAKSHMI", W / 2, 1200 + textY, '800 66px "Cinzel", serif');
+        ctx.fillStyle = "#a36319";
+        ctx.font = 'italic 700 50px "Playfair Display", serif';
+        ctx.fillText("&", W / 2, 1278 + textY);
+        drawGoldText("YOGESWARAN", W / 2, 1356 + textY, '800 66px "Cinzel", serif');
+      } else {
+        drawGoldText("ராஜலட்சுமி", W / 2, 1200 + textY, '800 64px "Noto Serif Tamil", serif');
+        ctx.fillStyle = "#a36319";
+        ctx.font = 'italic 700 46px "Playfair Display", serif';
+        ctx.fillText("&", W / 2, 1278 + textY);
+        drawGoldText("யோகேஸ்வரன்", W / 2, 1356 + textY, '800 64px "Noto Serif Tamil", serif');
+      }
+
+      ctx.restore();
+    }
+
+    // Scene 2: Palace Doors + Couple Photo Reveal (4.2s – 10.0s)
+    function renderScene2(t) {
+      const enter = easeOutCubic(seg(t, 4.0, 4.8));
+      const openProg = easeInOutCubic(seg(t, 4.9, 6.9));
+      const exit = easeInOutCubic(seg(t, 9.2, 10.0));
+      const alpha = enter * (1 - exit);
+      if (alpha <= 0.001) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Arched gold photo frame in center behind doors
+      const frameX = W / 2;
+      const frameY = 820;
+      const frameW = 700;
+      const frameH = 840;
+      const archR = frameW / 2;
+
+      const kenBurns = lerp(1.02, 1.11, seg(t, 5.2, 9.8));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(frameX - frameW / 2, frameY + frameH / 2);
+      ctx.lineTo(frameX - frameW / 2, frameY - frameH / 2 + archR);
+      ctx.arc(frameX, frameY - frameH / 2 + archR, archR, Math.PI, 0, false);
+      ctx.lineTo(frameX + frameW / 2, frameY + frameH / 2);
+      ctx.closePath();
+      ctx.clip();
+
+      if (ASSETS.couple) {
+        const iw = ASSETS.couple.width;
+        const ih = ASSETS.couple.height;
+        const scale = Math.max(frameW / iw, frameH / ih) * kenBurns;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(ASSETS.couple, frameX - dw / 2, frameY - dh / 2, dw, dh);
+      }
+      ctx.restore();
+
+      // Gold arch border around photo
+      ctx.save();
+      ctx.strokeStyle = "#d4a243";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(frameX - frameW / 2, frameY + frameH / 2);
+      ctx.lineTo(frameX - frameW / 2, frameY - frameH / 2 + archR);
+      ctx.arc(frameX, frameY - frameH / 2 + archR, archR, Math.PI, 0, false);
+      ctx.lineTo(frameX + frameW / 2, frameY + frameH / 2);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Twin Palace Doors parting left & right
+      const doorSlide = openProg * 470;
+      const doorAlpha = 1 - clamp((openProg - 0.72) / 0.28);
+      if (doorAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = alpha * doorAlpha;
+
+        // Left Door (Bride / Queen)
+        drawPalaceDoor(frameX - frameW / 2 - doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.queen, true);
+        // Right Door (Groom / King)
+        drawPalaceDoor(frameX + doorSlide, frameY - frameH / 2, frameW / 2, frameH, ASSETS.king, false);
+
+        ctx.restore();
+      }
+
+      // Caption below photo
+      const capIn = easeOutCubic(seg(t, 6.1, 7.2));
+      ctx.save();
+      ctx.globalAlpha = alpha * capIn;
+      const capY = lerp(30, 0, capIn);
+      if (langMode !== "ta") {
+        drawGoldText("Rajalakshmi & Yogeswaran", W / 2, 1365 + capY, 'italic 700 62px "Playfair Display", serif');
+      }
+      if (langMode !== "en") {
+        ctx.fillStyle = "#5c2411";
+        ctx.font = '700 40px "Noto Serif Tamil", serif';
+        ctx.textAlign = "center";
+        ctx.fillText("ராஜலட்சுமி & யோகேஸ்வரன்", W / 2, langMode === "ta" ? 1365 + capY : 1445 + capY);
+      }
+      ctx.fillStyle = "#8a421d";
+      ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("TWO SOULS • ONE ROYAL JOURNEY", W / 2, 1525 + capY);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawPalaceDoor(x, y, w, h, silhouetteImg, isLeft) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, "#fbe2c4");
+      grad.addColorStop(0.5, "#f4c898");
+      grad.addColorStop(1, "#eab27b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = "#b87e24";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 18, y + 18, w - 36, h - 36);
+
+      if (silhouetteImg) {
+        const iw = w * 0.78;
+        const ih = (silhouetteImg.height / silhouetteImg.width) * iw;
+        ctx.drawImage(silhouetteImg, x + (w - iw) / 2, y + h * 0.56 - ih / 2, iw, ih);
+      }
+      ctx.restore();
+    }
+
+    // Scene 3: Bride, Groom & Parents (10.0s – 15.2s)
+    function renderScene3(t) {
+      const enter = easeOutCubic(seg(t, 9.8, 10.7));
+      const exit = easeInOutCubic(seg(t, 14.4, 15.2));
+      const alpha = enter * (1 - exit);
+      if (alpha <= 0.001) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = "#8a421d";
+      ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("WITH THE BLESSINGS OF OUR FAMILIES", W / 2, 340);
+
+      drawDivider(W / 2, 395, 420 * enter, alpha);
+
+      // Bride Card
+      const card1In = easeOutCubic(seg(t, 10.1, 11.1));
+      drawInfoCard(110, 480 + lerp(45, 0, card1In), W - 220, 420, card1In, () => {
+        ctx.fillStyle = "#9e6417";
+        ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(langMode === "ta" ? "மணமகள்" : "THE BRIDE", W / 2, 555);
+        drawGoldText(langMode === "ta" ? "இராஜலட்சுமி" : "RAJALAKSHMI", W / 2, 635, '800 58px "Cinzel", "Noto Serif Tamil", serif');
+        ctx.fillStyle = "#4a1910";
+        ctx.font = '600 30px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
+        ctx.fillText(langMode === "ta" ? "திருமதி. அமுதா – திரு. இராமலிங்கம் அவர்களின் மகள்" : "D/o Smt. Amutha & Sri. Ramalingam", W / 2, 725);
+        ctx.fillStyle = "#7a3518";
+        ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("B.Tech • Pondicherry", W / 2, 795);
+      });
+
+      // Groom Card
+      const card2In = easeOutCubic(seg(t, 10.7, 11.7));
+      drawInfoCard(110, 970 + lerp(45, 0, card2In), W - 220, 420, card2In, () => {
+        ctx.fillStyle = "#9e6417";
+        ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(langMode === "ta" ? "மணமகன்" : "THE GROOM", W / 2, 1045);
+        drawGoldText(langMode === "ta" ? "யோகேஸ்வரன்" : "YOGESWARAN", W / 2, 1125, '800 58px "Cinzel", "Noto Serif Tamil", serif');
+        ctx.fillStyle = "#4a1910";
+        ctx.font = '600 30px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
+        ctx.fillText(langMode === "ta" ? "திருமதி. கலைச்செல்வி – திரு. செந்தில்குமார் அவர்களின் மகன்" : "S/o Smt. Kalaiselvi & Sri. Senthilkumar", W / 2, 1215);
+        ctx.fillStyle = "#7a3518";
+        ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("B.E., M.S. • Pondicherry", W / 2, 1285);
+      });
+
+      ctx.restore();
+    }
+
+    function drawInfoCard(x, y, w, h, alpha, drawContent) {
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.fillStyle = "rgba(255, 252, 245, 0.88)";
+      ctx.strokeStyle = "#d4a754";
+      ctx.lineWidth = 3;
+      roundRect(x, y, w, h, 28);
+      ctx.fill();
+      ctx.stroke();
+      drawContent();
+      ctx.restore();
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Scene 4: Date, Time & Venue (15.2s – 20.5s)
+    function renderScene4(t) {
+      const enter = easeOutCubic(seg(t, 15.0, 15.9));
+      const exit = easeInOutCubic(seg(t, 19.7, 20.5));
+      const alpha = enter * (1 - exit);
+      if (alpha <= 0.001) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = "#8a421d";
+      ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(langMode === "ta" ? "நிகழ்வு & இடம்" : "SAVE THE DATE & VENUE", W / 2, 370);
+
+      drawDivider(W / 2, 425, 460 * enter, alpha);
+
+      // Date Badge
+      const yShift = lerp(40, 0, enter);
+      drawInfoCard(110, 500 + yShift, W - 220, 420, enter, () => {
+        ctx.fillStyle = "#9e6417";
+        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(langMode === "ta" ? "திருமண வரவேற்பு" : "WEDDING RECEPTION", W / 2, 575 + yShift);
+
+        drawGoldText(langMode === "ta" ? "22 ஜனவரி 2027" : "22 JANUARY 2027", W / 2, 675 + yShift, '800 66px "Cinzel", "Noto Serif Tamil", serif');
+
+        ctx.fillStyle = "#4a1910";
+        ctx.font = '600 34px "Plus Jakarta Sans", "Noto Serif Tamil", serif';
+        ctx.fillText(langMode === "ta" ? "வெள்ளிக்கிழமை • இரவு 7:00 – 9:00 மணி" : "Friday • 7:00 PM – 9:00 PM", W / 2, 775 + yShift);
+
+        ctx.fillStyle = "#8c533c";
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("Followed by Grand Wedding Feast", W / 2, 845 + yShift);
+      });
+
+      // Venue Card
+      const vIn = easeOutCubic(seg(t, 15.8, 16.8));
+      drawInfoCard(110, 990 + yShift, W - 220, 420, vIn, () => {
+        ctx.fillStyle = "#9e6417";
+        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(langMode === "ta" ? "இடம்" : "GRAND VENUE", W / 2, 1065 + yShift);
+
+        drawGoldText("Kalyan's Lawn & Banquet Hall", W / 2, 1155 + yShift, '800 46px "Cinzel", serif');
+
+        ctx.fillStyle = "#4a1910";
+        ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("Villianur Main Road, Arumbarthapuram", W / 2, 1245 + yShift);
+        ctx.fillText("Puducherry – 605110", W / 2, 1300 + yShift);
+      });
+
+      ctx.restore();
+    }
+
+    // Scene 5: Grand Finale (20.5s – 24.0s)
+    function renderScene5(t) {
+      const enter = easeOutCubic(seg(t, 20.3, 21.3));
+      const fadeOut = clamp((t - 23.2) / 0.8);
+      const alpha = enter * (1 - fadeOut);
+      if (alpha <= 0.001) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      if (ASSETS.logo) {
+        ctx.save();
+        ctx.translate(W / 2, 650);
+        const pulse = 1 + Math.sin(t * 2.5) * 0.025;
+        ctx.scale(pulse, pulse);
+        ctx.drawImage(ASSETS.logo, -165, -165, 330, 330);
+        ctx.restore();
+      }
+
+      drawGoldText(
+        langMode === "ta" ? "அன்புடன் அழைக்கிறோம்" : "CORDIALLY INVITING YOU",
+        W / 2,
+        940,
+        '800 54px "Cinzel", "Noto Serif Tamil", serif'
+      );
+
+      ctx.fillStyle = "#4a1910";
+      ctx.font = 'italic 600 38px "Playfair Display", "Noto Serif Tamil", serif';
+      ctx.textAlign = "center";
+      ctx.fillText(
+        langMode === "ta"
+          ? "உங்கள் வருகையும் ஆசியும் எங்கள் மகிழ்ச்சியை இரட்டிப்பாக்கும்"
+          : "Your presence & blessings will make our day unforgettable",
+        W / 2,
+        1045,
+        900
+      );
+
+      drawDivider(W / 2, 1140, 440 * enter, alpha);
+
+      ctx.fillStyle = "#8a421d";
+      ctx.font = '700 36px "Cinzel", serif';
+      ctx.fillText("22 • 01 • 2027   |   PONDICHERRY", W / 2, 1230);
+
+      ctx.restore();
+    }
+
+    function renderFrame(t) {
+      drawBackground(t);
+      const boost = (t >= 5.2 && t <= 7.5) ? 1.8 : 0;
+      drawParticles(t, boost);
+      drawRoyalFrame(t);
+
+      renderScene1(t);
+      renderScene2(t);
+      renderScene3(t);
+      renderScene4(t);
+      renderScene5(t);
+
+      // Update UI progress & active scene highlight
+      progressFill.style.width = `${(clamp(t / DURATION) * 100).toFixed(1)}%`;
+      timeLabel.textContent = `${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+
+      const activeIdx =
+        t < 4.2 ? 0 :
+        t < 10.0 ? 1 :
+        t < 15.2 ? 2 :
+        t < 20.5 ? 3 : 4;
+      sceneItems.forEach((li, idx) => li.classList.toggle("active", idx === activeIdx));
+    }
+
+    function tick(now) {
+      if (!lastTimestamp) lastTimestamp = now;
+      const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+      lastTimestamp = now;
+
+      if (isPlaying) {
+        elapsed += dt;
+        if (elapsed >= DURATION) {
+          if (isRecording) {
+            elapsed = DURATION;
+            renderFrame(elapsed);
+            finishRecording();
+            return;
+          }
+          elapsed = 0;
+        }
+        renderFrame(elapsed);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Export via MediaRecorder (prefers MP4 if browser supports it, else WebM VP9/VP8)
+    let activeRecorder = null;
+    let recordedChunks = [];
+
+    function pickSupportedMime() {
+      const candidates = [
+        { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
+        { mime: "video/mp4", ext: "mp4" },
+        { mime: "video/webm;codecs=vp9", ext: "webm" },
+        { mime: "video/webm;codecs=vp8", ext: "webm" },
+        { mime: "video/webm", ext: "webm" }
+      ];
+      return candidates.find(c => MediaRecorder.isTypeSupported(c.mime)) || { mime: "", ext: "webm" };
+    }
+
+    function startRecording() {
+      if (isRecording) return;
+      const { mime, ext } = pickSupportedMime();
+      const stream = canvas.captureStream(60);
+      recordedChunks = [];
+
+      activeRecorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 })
+        : new MediaRecorder(stream, { videoBitsPerSecond: 12000000 });
+
+      activeRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      activeRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mime || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const filename = `Rajalakshmi-Yogeswaran-Invitation.${ext}`;
+        downloadLink.href = url;
+        downloadLink.download = filename;
+        downloadBox.classList.add("ready");
+
+        const auto = document.createElement("a");
+        auto.href = url;
+        auto.download = filename;
+        document.body.appendChild(auto);
+        auto.click();
+        document.body.removeChild(auto);
+
+        isRecording = false;
+        exportBtn.disabled = false;
+        exportBtn.textContent = "Render & Download HD Video";
+        statusLabel.textContent = `Ready (${filename})`;
+      };
+
+      isRecording = true;
+      isPlaying = true;
+      elapsed = 0;
+      lastTimestamp = 0;
+      playPauseBtn.textContent = "Pause";
+      exportBtn.disabled = true;
+      exportBtn.textContent = "Rendering 24s HD Video...";
+      statusLabel.textContent = "Recording 1080×1920 @ 60fps...";
+      downloadBox.classList.remove("ready");
+
+      activeRecorder.start(250);
+    }
+
+    function finishRecording() {
+      isPlaying = false;
+      playPauseBtn.textContent = "Play";
+      if (activeRecorder && activeRecorder.state === "recording") {
+        activeRecorder.stop();
+      }
+    }
+
+    // Event bindings
+    playPauseBtn.addEventListener("click", () => {
+      if (isRecording) return;
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? "Pause" : "Play";
+    });
+
+    replayBtn.addEventListener("click", () => {
+      if (isRecording) return;
+      elapsed = 0;
+      isPlaying = true;
+      playPauseBtn.textContent = "Pause";
+      renderFrame(0);
+    });
+
+    exportBtn.addEventListener("click", startRecording);
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isRecording) return;
+        modeButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        langMode = btn.getAttribute("data-mode");
+        renderFrame(elapsed);
+      });
+    });
+
+    // Boot
+    Promise.all([loadAssets(), document.fonts.ready]).then(() => {
+      statusLabel.textContent = "Playing preview";
+      isPlaying = true;
+      renderFrame(0);
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
