@@ -649,6 +649,53 @@
       scale: 0.78 + (i % 3) * 0.22
     }));
 
+    // Offscreen sprite caches to eliminate expensive per-frame shadowBlur
+    const SPRITES = {};
+    function buildSprites() {
+      // Glowing gold bokeh sprite
+      const gCan = document.createElement("canvas");
+      gCan.width = gCan.height = 64;
+      const gCtx = gCan.getContext("2d");
+      const gGrad = gCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gGrad.addColorStop(0, "rgba(255, 248, 200, 1)");
+      gGrad.addColorStop(0.35, "rgba(249, 214, 108, 0.85)");
+      gGrad.addColorStop(0.7, "rgba(245, 184, 46, 0.25)");
+      gGrad.addColorStop(1, "rgba(245, 184, 46, 0)");
+      gCtx.fillStyle = gGrad;
+      gCtx.fillRect(0, 0, 64, 64);
+      SPRITES.gold = gCan;
+
+      // Fairy bulb sprite
+      const bCan = document.createElement("canvas");
+      bCan.width = bCan.height = 56;
+      const bCtx = bCan.getContext("2d");
+      const bGrad = bCtx.createRadialGradient(28, 28, 2, 28, 28, 26);
+      bGrad.addColorStop(0, "rgba(255, 252, 230, 1)");
+      bGrad.addColorStop(0.3, "rgba(255, 240, 175, 0.9)");
+      bGrad.addColorStop(0.65, "rgba(247, 183, 51, 0.35)");
+      bGrad.addColorStop(1, "rgba(247, 183, 51, 0)");
+      bCtx.fillStyle = bGrad;
+      bCtx.fillRect(0, 0, 56, 56);
+      SPRITES.bulb = bCan;
+
+      // Royal border overlay cache (1080x1920 drawn once)
+      const fCan = document.createElement("canvas");
+      fCan.width = W;
+      fCan.height = H;
+      const fCtx = fCan.getContext("2d");
+      const goldGrad = fCtx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, "#b87f24");
+      goldGrad.addColorStop(0.5, "#f5d47d");
+      goldGrad.addColorStop(1, "#9b6414");
+      fCtx.strokeStyle = goldGrad;
+      fCtx.lineWidth = 6;
+      fCtx.strokeRect(36, 36, W - 72, H - 72);
+      fCtx.lineWidth = 2;
+      fCtx.strokeRect(52, 52, W - 104, H - 104);
+      SPRITES.frame = fCan;
+    }
+    buildSprites();
+
     function drawCoverImage(img, x, y, w, h, zoom = 1, panX = 0, panY = 0) {
       if (!img) return;
       const scale = Math.max(w / img.width, h / img.height) * zoom;
@@ -736,12 +783,7 @@
           const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + s * 3 + b));
           ctx.save();
           ctx.globalAlpha *= tw;
-          ctx.fillStyle = "#fff4bd";
-          ctx.shadowColor = "#f7b733";
-          ctx.shadowBlur = 18;
-          ctx.beginPath();
-          ctx.arc(bx, by + 5, 5.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(SPRITES.bulb, bx - 22, by + 5 - 22, 44, 44);
           ctx.restore();
         }
       }
@@ -759,12 +801,7 @@
           const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.8 + k * 0.9 + sideIdx * 2));
           ctx.save();
           ctx.globalAlpha *= tw;
-          ctx.fillStyle = "#ffeaa0";
-          ctx.shadowColor = "#f6b93b";
-          ctx.shadowBlur = 14;
-          ctx.beginPath();
-          ctx.arc(sx, ly, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(SPRITES.bulb, sx - 17, ly - 17, 34, 34);
           ctx.restore();
         }
       });
@@ -814,8 +851,6 @@
         ctx.scale(b.scale, b.scale);
         ctx.globalAlpha *= 0.65 * alpha;
         ctx.fillStyle = "#fffaf0";
-        ctx.shadowColor = "#f7d57a";
-        ctx.shadowBlur = 10;
 
         ctx.beginPath();
         ctx.ellipse(-10 * flap, -4, 12 * flap, 8, -0.4, 0, Math.PI * 2);
@@ -829,18 +864,9 @@
     }
 
     function drawRoyalFrame() {
-      ctx.save();
-      const goldGrad = ctx.createLinearGradient(0, 0, W, H);
-      goldGrad.addColorStop(0, "#b87f24");
-      goldGrad.addColorStop(0.5, "#f5d47d");
-      goldGrad.addColorStop(1, "#9b6414");
-
-      ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(36, 36, W - 72, H - 72);
-      ctx.lineWidth = 2;
-      ctx.strokeRect(52, 52, W - 104, H - 104);
-      ctx.restore();
+      if (SPRITES.frame) {
+        ctx.drawImage(SPRITES.frame, 0, 0);
+      }
     }
 
     function drawParticles(t, boost = 0) {
@@ -861,13 +887,9 @@
           ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.8, -p.size * 0.9, -p.size * 0.3, 0, -p.size);
           ctx.fill();
         } else {
-          ctx.globalAlpha *= 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + p.phase));
-          ctx.fillStyle = "#f9d66c";
-          ctx.shadowColor = "#f5b82e";
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha *= 0.4 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4 + p.phase));
+          const r = p.size * 2.2;
+          ctx.drawImage(SPRITES.gold, -r, -r, r * 2, r * 2);
         }
         ctx.restore();
       });
@@ -1346,7 +1368,7 @@
       const chosen = pickSupportedMime();
       const { mime, ext } = chosen || { mime: "", ext: "webm" };
 
-      const videoStream = canvas.captureStream(60);
+      const videoStream = canvas.captureStream(30);
       const tracks = [...videoStream.getVideoTracks()];
       if (streamDest) {
         tracks.push(...streamDest.stream.getAudioTracks());
@@ -1355,8 +1377,8 @@
       recordedChunks = [];
 
       activeRecorder = mime
-        ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 12000000 })
-        : new MediaRecorder(combinedStream, { videoBitsPerSecond: 12000000 });
+        ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 10000000 })
+        : new MediaRecorder(combinedStream, { videoBitsPerSecond: 10000000 });
 
       activeRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) recordedChunks.push(e.data);
