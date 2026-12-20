@@ -119,23 +119,28 @@ const Petals = (function () {
   let W = 0, H = 0, dpr = 1;
   let particles = [];
   let isRunning = false;
-  let ambientRate = 28;
+  let ambientRate = 24;
+  let lastFrameTime = 0;
 
-  function resize() {
+  function resize(force = false) {
+    const newW = window.innerWidth;
+    const newH = window.innerHeight;
+    if (!force && newW === W && Math.abs(newH - H) < 120) return;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth;
-    H = window.innerHeight;
+    W = newW;
+    H = newH;
     cv.width = W * dpr;
     cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  window.addEventListener("resize", resize);
-  resize();
+  window.addEventListener("resize", () => resize(false), { passive: true });
+  resize(true);
 
+  const isMobile = () => W < 640;
   const rand = (min, max) => min + Math.random() * (max - min);
   const TYPES = ["bokeh", "bokeh", "sparkle", "gold", "goldDust", "lotus", "lotus", "marigold", "jasmine"];
   const BURST_TYPES = ["lotus", "lotus", "marigold", "marigold", "jasmine", "rose", "sparkle", "gold", "goldDust"];
-  const MAX_PARTICLES = 260;
+  const getMaxParticles = () => (isMobile() ? 95 : 220);
 
   function createParticle(x, y, isBurst) {
     const pool = isBurst ? BURST_TYPES : TYPES;
@@ -210,10 +215,12 @@ const Petals = (function () {
       ctx.arc(0, 0, s, 0, Math.PI * 2);
       ctx.fill();
     } else if (p.type === "sparkle") {
-      // 4-pointed shimmering golden star
+      // 4-pointed shimmering golden star (no shadowBlur for fast mobile GPU)
+      ctx.fillStyle = "rgba(212, 167, 84, 0.3)";
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.9, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#fff8db";
-      ctx.shadowColor = "#d4a754";
-      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.moveTo(0, -s);
       ctx.quadraticCurveTo(0, 0, s, 0);
@@ -227,9 +234,11 @@ const Petals = (function () {
       ctx.fill();
     } else if (p.type === "goldDust") {
       // Tiny glowing gold dust particle
+      ctx.fillStyle = "rgba(255, 179, 0, 0.32)";
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 1.9, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = "#ffd54f";
-      ctx.shadowColor = "#ffb300";
-      ctx.shadowBlur = 6;
       ctx.beginPath();
       ctx.arc(0, 0, s, 0, Math.PI * 2);
       ctx.fill();
@@ -270,18 +279,26 @@ const Petals = (function () {
       ctx.fill();
     } else if (p.type === "gold") {
       ctx.fillStyle = "#ffd54f";
-      ctx.shadowColor = "#ffb300";
-      ctx.shadowBlur = 6;
       ctx.fillRect(-s / 2, -s / 2, s, s);
     }
     ctx.restore();
   }
 
-  function loop() {
+  function loop(now) {
     if (!isRunning) return;
+    if (document.hidden) {
+      lastFrameTime = 0;
+      requestAnimationFrame(loop);
+      return;
+    }
+    if (!lastFrameTime) lastFrameTime = now;
+    const step = Math.min(2.2, Math.max(0.4, ((now - lastFrameTime) / 1000) * 60));
+    lastFrameTime = now;
+
     ctx.clearRect(0, 0, W, H);
 
-    if (particles.length < ambientRate && Math.random() < 0.35) {
+    const effectiveAmbient = isMobile() ? Math.min(ambientRate, 10) : ambientRate;
+    if (particles.length < effectiveAmbient && Math.random() < 0.35) {
       // Spawn new ambient particle: bokeh from bottom, petals/dust from top
       const isBokehSpawn = Math.random() < 0.45;
       const spawnY = isBokehSpawn ? H + 30 : -20;
@@ -290,17 +307,17 @@ const Petals = (function () {
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.rot += p.vRot;
-      p.sway += p.swaySpeed;
-      p.flip += p.flipSpeed;
-      p.pulse += p.pulseSpeed;
+      p.rot += p.vRot * step;
+      p.sway += p.swaySpeed * step;
+      p.flip += p.flipSpeed * step;
+      p.pulse += p.pulseSpeed * step;
 
       if (p.isBurst) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.08; // gravity
-        p.vx *= 0.985;
-        p.life--;
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        p.vy += 0.08 * step; // gravity
+        p.vx *= Math.pow(0.985, step);
+        p.life -= step;
         if (p.life < 60) {
           p.alpha = Math.max(0, p.life / 60);
         }
@@ -309,8 +326,8 @@ const Petals = (function () {
           continue;
         }
       } else {
-        p.x += p.vx + Math.sin(p.sway) * 0.5;
-        p.y += p.vy;
+        p.x += (p.vx + Math.sin(p.sway) * 0.5) * step;
+        p.y += p.vy * step;
 
         // Upward floating particles (bokeh)
         if (p.vy < 0) {
@@ -337,7 +354,8 @@ const Petals = (function () {
     start() {
       if (!isRunning) {
         isRunning = true;
-        loop();
+        lastFrameTime = 0;
+        requestAnimationFrame(loop);
       }
     },
     stop() {
@@ -349,13 +367,17 @@ const Petals = (function () {
     },
     burst(cx, cy, count = 80) {
       this.start();
-      for (let i = 0; i < count && particles.length < MAX_PARTICLES; i++) {
+      const cap = getMaxParticles();
+      const actual = isMobile() ? Math.min(count, 42) : count;
+      for (let i = 0; i < actual && particles.length < cap; i++) {
         particles.push(createParticle(cx, cy, true));
       }
     },
     shower(count = 50) {
       this.start();
-      for (let i = 0; i < count && particles.length < MAX_PARTICLES; i++) {
+      const cap = getMaxParticles();
+      const actual = isMobile() ? Math.min(count, 32) : count;
+      for (let i = 0; i < actual && particles.length < cap; i++) {
         particles.push(createParticle(rand(W * 0.1, W * 0.9), rand(-40, 10), true));
       }
     }
@@ -384,8 +406,8 @@ function initFestiveGarland() {
   const repeater = document.getElementById("garlandRepeater");
   if (!repeater) return;
   repeater.innerHTML = "";
-  // 36 repeating leaf and marigold units across screen
-  for (let i = 0; i < 36; i++) {
+  const count = window.innerWidth < 640 ? 18 : 36;
+  for (let i = 0; i < count; i++) {
     const unit = document.createElement("div");
     unit.className = "garland-unit";
     unit.style.animationDelay = `${(i % 5) * 0.25}s`;
@@ -493,13 +515,21 @@ function showToast(msg) {
   const smoothstep = x => x * x * (3 - 2 * x);
 
   let ticking = false;
+  let cachedTotal = Math.max(1, lw.offsetHeight - window.innerHeight);
+  let lastW = -1;
+
+  function recalc() {
+    cachedTotal = Math.max(1, lw.offsetHeight - window.innerHeight);
+    lastW = -1;
+    updateWalkthrough();
+  }
 
   function updateWalkthrough() {
     ticking = false;
-    const vh = window.innerHeight;
     const rect = lw.getBoundingClientRect();
-    const total = Math.max(1, lw.offsetHeight - vh);
-    const w = clamp(-rect.top / total, 0, 1);
+    const w = clamp(-rect.top / cachedTotal, 0, 1);
+    if (Math.abs(w - lastW) < 0.0004) return;
+    lastW = w;
 
     lwSticky.style.setProperty("--w", w.toFixed(4));
 
@@ -565,7 +595,7 @@ function showToast(msg) {
     },
     { passive: true }
   );
-  window.addEventListener("resize", updateWalkthrough);
+  window.addEventListener("resize", recalc, { passive: true });
 
   updateWalkthrough();
 })();
@@ -583,14 +613,22 @@ function showToast(msg) {
   const ease = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
   let ticking = false;
+  let cachedTot = Math.max(1, gf.offsetHeight - window.innerHeight);
+  let lastO = -1;
+
+  function recalc() {
+    cachedTot = Math.max(1, gf.offsetHeight - window.innerHeight);
+    lastO = -1;
+    update();
+  }
 
   function update() {
     ticking = false;
-    const vh = window.innerHeight;
     const r = gf.getBoundingClientRect();
-    const tot = gf.offsetHeight - vh;
-    const p = clamp(-r.top / Math.max(1, tot), 0, 1);
+    const p = clamp(-r.top / cachedTot, 0, 1);
     const o = ease(clamp((p - 0.05) / 0.72, 0, 1));
+    if (Math.abs(o - lastO) < 0.0004) return;
+    lastO = o;
 
     gfSticky.style.setProperty("--p", o.toFixed(4));
     gfCard.style.setProperty("--p", o.toFixed(4));
@@ -613,7 +651,7 @@ function showToast(msg) {
     { passive: true }
   );
 
-  window.addEventListener("resize", update);
+  window.addEventListener("resize", recalc, { passive: true });
   update();
 })();
 

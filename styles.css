@@ -54,28 +54,28 @@ html {
   scroll-behavior: smooth;
   background-color: #fcf4e8;
   color: var(--ink-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
 }
 
 body {
   font-family: var(--f-sans);
   background: linear-gradient(135deg, #fffbf6 0%, #fef4e8 25%, #fde6ce 50%, #fcdfc0 75%, #fff2e0 100%);
-  background-size: 300% 300%;
-  animation: peachAuroraShift 26s ease-in-out infinite alternate;
   min-height: 100vh;
+  min-height: 100svh;
   overflow-x: clip;
   position: relative;
   -webkit-font-smoothing: antialiased;
 }
 
-@keyframes peachAuroraShift {
-  0% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
-  100% { background-position: 50% 0%; }
-}
-
 body.locked {
   overflow: hidden;
   height: 100vh;
+  height: 100svh;
+  overscroll-behavior: none;
 }
 
 /* ==========================================================================
@@ -95,7 +95,7 @@ body.locked {
   height: min(720px, 85vw);
   border-radius: 50%;
   pointer-events: none;
-  filter: drop-shadow(0 0 30px rgba(212, 167, 84, 0.25));
+  will-change: transform;
 }
 
 .bg-mandala-tr {
@@ -1669,5 +1669,36 @@ body.locked {
     gap: 6px;
     text-align: center;
     font-size: 0.65rem;
+  }
+}
+
+/* Mobile GPU & Smooth Scroll Optimizations */
+@media (max-width: 768px) {
+  .bg-kolam-watermark {
+    animation: none;
+  }
+
+  .lw-card,
+  .hud-btn,
+  .lang-modal-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lw-pillar {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .bg-mandala,
+  .bg-golden-mesh,
+  .bg-kolam-watermark,
+  .garland-unit,
+  .closing-emblem {
+    animation: none !important;
   }
 }
